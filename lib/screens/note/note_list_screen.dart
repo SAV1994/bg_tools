@@ -86,9 +86,6 @@ class _NotesListScreentate extends ConsumerState<NotesListScreen> {
 
     return PopScope(
       canPop: true,
-      onPopInvokedWithResult: (bool didPop, Object? result) {
-        notifier.reset();
-      },
       child: Scaffold(
         appBar: AppBar(
           title: AnimatedSwitcher(
@@ -106,7 +103,15 @@ class _NotesListScreentate extends ConsumerState<NotesListScreen> {
                     style: const TextStyle(color: textColor),
                     onChanged: (value) => notifier.search(value),
                   )
-                : const Icon(notesIcon),
+                : Row(
+                    children: [
+                      HomeBtn(context: context),
+                      Tooltip(
+                        message: 'Список заметок',
+                        child: const Icon(notesIcon),
+                      ),
+                    ],
+                  ),
           ),
           actions: [
             IconButton(

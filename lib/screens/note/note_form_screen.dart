@@ -113,9 +113,19 @@ class _NoteFormState extends ConsumerState<NoteForm> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Icon(
-          notesIcon,
-          color: widget.noteId == null ? bronzeColor : blueColor,
+        title: Row(
+          children: [
+            HomeBtn(context: context),
+            Tooltip(
+              message: widget.noteId == null
+                  ? 'Новая заметка'
+                  : 'Редактирование заметки',
+              child: Icon(
+                notesIcon,
+                color: widget.noteId == null ? bronzeColor : blueColor,
+              ),
+            ),
+          ],
         ),
       ),
       body: _isLoading

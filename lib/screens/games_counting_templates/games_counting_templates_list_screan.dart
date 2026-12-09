@@ -40,9 +40,6 @@ class _GamesCountingTemplateslistScreenState
 
     return PopScope(
       canPop: true,
-      onPopInvokedWithResult: (bool didPop, Object? result) {
-        notifier.reset();
-      },
       child: Scaffold(
         appBar: AppBar(
           title: AnimatedSwitcher(

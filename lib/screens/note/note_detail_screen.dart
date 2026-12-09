@@ -67,7 +67,15 @@ class _NoteDetailScreenState extends ConsumerState<NoteDetailScreen> {
 
         return Scaffold(
           appBar: AppBar(
-            title: Icon(notesIcon, color: silverColor),
+            title: Row(
+              children: [
+                HomeBtn(context: context),
+                Tooltip(
+                  message: 'Просмотр заметки',
+                  child: const Icon(notesIcon, color: silverColor),
+                ),
+              ],
+            ),
             actions: [
               IconButton(
                 icon: const Icon(Icons.edit),

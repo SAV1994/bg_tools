@@ -90,9 +90,6 @@ class _TopListScreenState<M, D> extends ConsumerState<TopListScreen>
 
     return PopScope(
       canPop: true,
-      onPopInvokedWithResult: (bool didPop, Object? result) {
-        notifier.reset();
-      },
       child: Scaffold(
         appBar: AppBar(
           title: AnimatedSwitcher(

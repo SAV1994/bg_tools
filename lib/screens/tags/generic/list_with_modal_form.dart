@@ -164,9 +164,6 @@ class _ListWithModalFormScreenState
       ),
       body: PopScope(
         canPop: true,
-        onPopInvokedWithResult: (bool didPop, Object? result) {
-          notifier.reset();
-        },
         child: Column(
           children: [
             // Список

@@ -125,7 +125,7 @@ class _GamingSessionListScreenState
                                   choices: GameTypeEnum.getDropdownMenuItems(),
                                   selected: gameType,
                                   onChanged: (value) => setStateDialog(
-                                    () => gameType = value as GameTypeEnum,
+                                    () => gameType = value as GameTypeEnum?,
                                   ),
                                 ),
 
@@ -311,9 +311,6 @@ class _GamingSessionListScreenState
 
     return PopScope(
       canPop: true,
-      onPopInvokedWithResult: (bool didPop, Object? result) {
-        notifier.reset();
-      },
       child: Scaffold(
         appBar: AppBar(
           title: Tooltip(

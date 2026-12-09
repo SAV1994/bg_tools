@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:bg_tools/core/providers/paginated_providers/export.dart';
 import 'package:flutter/material.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -105,6 +106,8 @@ class _StepWizardScreenState extends ConsumerState<StepWizardScreen> {
   }
 
   Future<void> _openRolesManagement() async {
+    await _saveProgress();
+
     await context.pushNamed('roles');
 
     final Map<String, dynamic>? newSessionData =
@@ -125,7 +128,7 @@ class _StepWizardScreenState extends ConsumerState<StepWizardScreen> {
       appBar: AppBar(
         title: Row(
           children: [
-            HomeBtn(context: context),
+            HomeBtn(context: context, advAction: _saveProgress),
             Tooltip(
               message: 'Сессия',
               child: Icon(Icons.play_arrow, color: goldColor),
@@ -134,15 +137,21 @@ class _StepWizardScreenState extends ConsumerState<StepWizardScreen> {
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () {
+          onPressed: () async {
+            await _saveProgress();
             ref.invalidate(sessionDataProvider);
+
             Navigator.pop(context);
           },
         ),
         actions: [
           IconButton(
             icon: Icon(randomIcon),
-            onPressed: () => context.pushNamed('randomizer'),
+            onPressed: () async {
+              await _saveProgress();
+
+              context.pushNamed('randomizer');
+            },
             tooltip: 'Рандомайзер',
           ),
 
@@ -159,6 +168,21 @@ class _StepWizardScreenState extends ConsumerState<StepWizardScreen> {
               onPressed: () => _openRolesManagement(),
               tooltip: 'Назначение роли/персонажа ',
             ),
+
+          IconButton(
+            icon: Icon(notesIcon),
+            onPressed: () async {
+              await _saveProgress();
+
+              final notifier = ref.read(notesPaginatedProvider.notifier);
+              notifier.filterByGame(sessionData['gameId']);
+              context.pushNamed(
+                'notes-list',
+                pathParameters: {'gameId': sessionData['gameId'].toString()},
+              );
+            },
+            tooltip: 'Заметки',
+          ),
         ],
       ),
       body: Column(

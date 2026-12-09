@@ -6,15 +6,20 @@ import 'package:bg_tools/core/consts/theme_consts.dart';
 
 class HomeBtn extends StatelessWidget {
   final BuildContext context;
+  final VoidCallback? advAction;
 
-  const HomeBtn({super.key, required this.context});
+  const HomeBtn({super.key, required this.context, this.advAction});
 
   @override
   Widget build(BuildContext context) {
     return Tooltip(
       message: 'Вернутся в главное меню',
       child: IconButton(
-        onPressed: () => context.goNamed('home'),
+        onPressed: () {
+          advAction?.call();
+
+          context.goNamed('home');
+        },
         icon: const Icon(homeIcon, color: greenColor),
       ),
     );

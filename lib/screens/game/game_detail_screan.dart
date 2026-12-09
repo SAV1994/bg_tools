@@ -379,9 +379,7 @@ class _GamesDetailScreenState extends ConsumerState<GamesDetailScreen>
 
                       context.pushNamed(
                         'notes-list',
-                        pathParameters: {
-                          'gameId': gameAsync.value!.game.id.toString(),
-                        },
+                        pathParameters: {'gameId': game.id.toString()},
                       );
                     },
                   ),

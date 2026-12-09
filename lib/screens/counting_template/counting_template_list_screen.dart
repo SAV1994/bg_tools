@@ -151,7 +151,7 @@ class _CountingTemplateListScreenListScreenState
                                   choices: GameTypeEnum.getDropdownMenuItems(),
                                   selected: gameType,
                                   onChanged: (value) => setStateDialog(
-                                    () => gameType = value as GameTypeEnum,
+                                    () => gameType = value as GameTypeEnum?,
                                   ),
                                 ),
 
@@ -164,7 +164,7 @@ class _CountingTemplateListScreenListScreenState
                                   selected: firstPlayerStartType,
                                   onChanged: (value) => setStateDialog(
                                     () => firstPlayerStartType =
-                                        value as FirstPlayerStartTypeEnum,
+                                        value as FirstPlayerStartTypeEnum?,
                                   ),
                                 ),
 
@@ -176,7 +176,7 @@ class _CountingTemplateListScreenListScreenState
                                       ResultTypeEnum.getDropdownMenuItems(),
                                   selected: resultType,
                                   onChanged: (value) => setStateDialog(
-                                    () => resultType = value as ResultTypeEnum,
+                                    () => resultType = value as ResultTypeEnum?,
                                   ),
                                 ),
 
@@ -189,7 +189,7 @@ class _CountingTemplateListScreenListScreenState
                                   selected: generalDefeatType,
                                   onChanged: (value) => setStateDialog(
                                     () => generalDefeatType =
-                                        value as GeneralDefeatTypeEnum,
+                                        value as GeneralDefeatTypeEnum?,
                                   ),
                                 ),
 
@@ -202,7 +202,7 @@ class _CountingTemplateListScreenListScreenState
                                   selected: teamPointType,
                                   onChanged: (value) => setStateDialog(
                                     () => teamPointType =
-                                        value as TeamPointTypeEnum,
+                                        value as TeamPointTypeEnum?,
                                   ),
                                 ),
 
@@ -213,7 +213,7 @@ class _CountingTemplateListScreenListScreenState
                                   choices: PointTypeEnum.getDropdownMenuItems(),
                                   selected: pointType,
                                   onChanged: (value) => setStateDialog(
-                                    () => pointType = value as PointTypeEnum,
+                                    () => pointType = value as PointTypeEnum?,
                                   ),
                                 ),
 
@@ -225,7 +225,7 @@ class _CountingTemplateListScreenListScreenState
                                       RoundsTypeEnum.getDropdownMenuItems(),
                                   selected: roundsType,
                                   onChanged: (value) => setStateDialog(
-                                    () => roundsType = value as RoundsTypeEnum,
+                                    () => roundsType = value as RoundsTypeEnum?,
                                   ),
                                 ),
 
@@ -238,7 +238,7 @@ class _CountingTemplateListScreenListScreenState
                                   selected: altVictoryType,
                                   onChanged: (value) => setStateDialog(
                                     () => altVictoryType =
-                                        value as AltVictoryTypeEnum,
+                                        value as AltVictoryTypeEnum?,
                                   ),
                                 ),
 
@@ -251,7 +251,7 @@ class _CountingTemplateListScreenListScreenState
                                   selected: firstPlayerRoundType,
                                   onChanged: (value) => setStateDialog(
                                     () => firstPlayerRoundType =
-                                        value as FirstPlayerRoundTypeEnum,
+                                        value as FirstPlayerRoundTypeEnum?,
                                   ),
                                 ),
 
@@ -264,7 +264,7 @@ class _CountingTemplateListScreenListScreenState
                                   selected: firstPlayerRoundPointType,
                                   onChanged: (value) => setStateDialog(
                                     () => firstPlayerRoundPointType =
-                                        value as FirstPlayerRoundPointTypeEnum,
+                                        value as FirstPlayerRoundPointTypeEnum?,
                                   ),
                                 ),
 
@@ -277,7 +277,7 @@ class _CountingTemplateListScreenListScreenState
                                   selected: sequencePlayersMovesType,
                                   onChanged: (value) => setStateDialog(
                                     () => sequencePlayersMovesType =
-                                        value as SequencePlayersMovesTypeEnum,
+                                        value as SequencePlayersMovesTypeEnum?,
                                   ),
                                 ),
 
@@ -290,7 +290,7 @@ class _CountingTemplateListScreenListScreenState
                                   selected: gameHostType,
                                   onChanged: (value) => setStateDialog(
                                     () => gameHostType =
-                                        value as GameHostTypeEnum,
+                                        value as GameHostTypeEnum?,
                                   ),
                                 ),
 
@@ -304,7 +304,7 @@ class _CountingTemplateListScreenListScreenState
                                   onChanged: (value) => setStateDialog(
                                     () => secretRolesDistributionType =
                                         value
-                                            as SecretRolesDistributionTypeEnum,
+                                            as SecretRolesDistributionTypeEnum?,
                                   ),
                                 ),
 
@@ -317,7 +317,7 @@ class _CountingTemplateListScreenListScreenState
                                   selected: uniquenessRolesType,
                                   onChanged: (value) => setStateDialog(
                                     () => uniquenessRolesType =
-                                        value as UniquenessRolesTypeEnum,
+                                        value as UniquenessRolesTypeEnum?,
                                   ),
                                 ),
                               ],
@@ -407,9 +407,6 @@ class _CountingTemplateListScreenListScreenState
 
     return PopScope(
       canPop: true,
-      onPopInvokedWithResult: (bool didPop, Object? result) {
-        notifier.reset();
-      },
       child: Scaffold(
         appBar: AppBar(
           title: AnimatedSwitcher(

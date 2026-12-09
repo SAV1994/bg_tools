@@ -69,7 +69,8 @@ class GameTemplateMover extends BaseMover {
       int? id;
       CountingTemplate? countingTemplate =
           await (database.select(database.countingTemplates)
-                ..where((ct) => ct.data.equals(countingTemplateJson['data'])))
+                ..where((ct) => ct.data.equals(countingTemplateJson['data']))
+                ..limit(1))
               .getSingleOrNull();
       if (countingTemplate != null) {
         id = countingTemplate.id;
