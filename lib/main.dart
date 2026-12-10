@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:bg_tools/core/consts/export.dart';
 import 'package:bg_tools/router.dart';
+import 'package:material_duration_picker_plus/material_duration_picker_plus.dart';
 
 void main() {
   runApp(const ProviderScope(child: MyApp()));
@@ -21,6 +22,7 @@ class MyApp extends StatelessWidget {
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
+        GlobalMaterialDurationPickerLocalizations.delegate,
       ],
       supportedLocales: const [
         // Locale('en', 'US'),

@@ -7,7 +7,7 @@ export 'confirm_del_modal_builder.dart';
 export 'date_time_select_builder.dart';
 export 'dateformats.dart';
 export 'ensure_map_attr.dart';
-export 'format_minutes.dart';
+export 'format_time.dart';
 export 'gamer_fio_builder.dart';
 export 'get_filter_icon.dart';
 export 'get_duration.dart';

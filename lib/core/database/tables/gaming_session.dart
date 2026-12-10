@@ -9,8 +9,12 @@ class GamingSessions extends Table {
       integer().references(Games, #id, onDelete: KeyAction.cascade)(); // Игра
   DateTimeColumn get startedAt => dateTime()(); // Время начала игры
   DateTimeColumn get finishedAt => dateTime()(); // Время окончания игры
+  IntColumn get duration => integer()(); // Продолжительность
   BoolColumn get isFinished =>
       boolean().withDefault(const Constant(true))(); // Партия закончена?
+  BoolColumn get isRoot => boolean().withDefault(
+    const Constant(false),
+  )(); // Является первой партией серии
   TextColumn get comment => text().nullable()(); // Комментарий
   IntColumn get gameType => integer().nullable()(); // Тип игры
   TextColumn get data => text().nullable()(); // Данные (JSON)

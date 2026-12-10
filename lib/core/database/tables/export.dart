@@ -9,6 +9,8 @@ export 'artist.dart';
 export 'counting_template.dart';
 export 'designer.dart';
 export 'expansions_games.dart';
+export 'game_file.dart';
+export 'game_photo.dart';
 export 'game.dart';
 export 'gamer.dart';
 export 'games_artists.dart';

@@ -1,3 +1,4 @@
+import 'package:bg_tools/tmp/session_duration_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -104,6 +105,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       buildClearSessionsModal(context, ref, mounted),
                   icon: const Icon(delIcon),
                   label: const Text('Очистить список игровых сессий'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 40),
+                  ),
+                ),
+
+                OutlinedButton.icon(
+                  onPressed: () => handleSessions(context, ref, mounted),
+                  icon: const Icon(Icons.auto_fix_high),
+                  label: const Text('Заполнить продолжительность сессий'),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(double.infinity, 40),
                   ),

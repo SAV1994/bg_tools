@@ -5891,6 +5891,17 @@ class $GamingSessionsTable extends GamingSessions
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _durationMeta = const VerificationMeta(
+    'duration',
+  );
+  @override
+  late final GeneratedColumn<int> duration = GeneratedColumn<int>(
+    'duration',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _isFinishedMeta = const VerificationMeta(
     'isFinished',
   );
@@ -5905,6 +5916,19 @@ class $GamingSessionsTable extends GamingSessions
       'CHECK ("is_finished" IN (0, 1))',
     ),
     defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _isRootMeta = const VerificationMeta('isRoot');
+  @override
+  late final GeneratedColumn<bool> isRoot = GeneratedColumn<bool>(
+    'is_root',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_root" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
   );
   static const VerificationMeta _commentMeta = const VerificationMeta(
     'comment',
@@ -5957,7 +5981,9 @@ class $GamingSessionsTable extends GamingSessions
     gameId,
     startedAt,
     finishedAt,
+    duration,
     isFinished,
+    isRoot,
     comment,
     gameType,
     data,
@@ -6002,10 +6028,24 @@ class $GamingSessionsTable extends GamingSessions
     } else if (isInserting) {
       context.missing(_finishedAtMeta);
     }
+    if (data.containsKey('duration')) {
+      context.handle(
+        _durationMeta,
+        duration.isAcceptableOrUnknown(data['duration']!, _durationMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_durationMeta);
+    }
     if (data.containsKey('is_finished')) {
       context.handle(
         _isFinishedMeta,
         isFinished.isAcceptableOrUnknown(data['is_finished']!, _isFinishedMeta),
+      );
+    }
+    if (data.containsKey('is_root')) {
+      context.handle(
+        _isRootMeta,
+        isRoot.isAcceptableOrUnknown(data['is_root']!, _isRootMeta),
       );
     }
     if (data.containsKey('comment')) {
@@ -6060,9 +6100,17 @@ class $GamingSessionsTable extends GamingSessions
         DriftSqlType.dateTime,
         data['${effectivePrefix}finished_at'],
       )!,
+      duration: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration'],
+      )!,
       isFinished: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_finished'],
+      )!,
+      isRoot: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_root'],
       )!,
       comment: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -6094,7 +6142,9 @@ class GamingSession extends DataClass implements Insertable<GamingSession> {
   final int gameId;
   final DateTime startedAt;
   final DateTime finishedAt;
+  final int duration;
   final bool isFinished;
+  final bool isRoot;
   final String? comment;
   final int? gameType;
   final String? data;
@@ -6104,7 +6154,9 @@ class GamingSession extends DataClass implements Insertable<GamingSession> {
     required this.gameId,
     required this.startedAt,
     required this.finishedAt,
+    required this.duration,
     required this.isFinished,
+    required this.isRoot,
     this.comment,
     this.gameType,
     this.data,
@@ -6117,7 +6169,9 @@ class GamingSession extends DataClass implements Insertable<GamingSession> {
     map['game_id'] = Variable<int>(gameId);
     map['started_at'] = Variable<DateTime>(startedAt);
     map['finished_at'] = Variable<DateTime>(finishedAt);
+    map['duration'] = Variable<int>(duration);
     map['is_finished'] = Variable<bool>(isFinished);
+    map['is_root'] = Variable<bool>(isRoot);
     if (!nullToAbsent || comment != null) {
       map['comment'] = Variable<String>(comment);
     }
@@ -6139,7 +6193,9 @@ class GamingSession extends DataClass implements Insertable<GamingSession> {
       gameId: Value(gameId),
       startedAt: Value(startedAt),
       finishedAt: Value(finishedAt),
+      duration: Value(duration),
       isFinished: Value(isFinished),
+      isRoot: Value(isRoot),
       comment: comment == null && nullToAbsent
           ? const Value.absent()
           : Value(comment),
@@ -6163,7 +6219,9 @@ class GamingSession extends DataClass implements Insertable<GamingSession> {
       gameId: serializer.fromJson<int>(json['gameId']),
       startedAt: serializer.fromJson<DateTime>(json['startedAt']),
       finishedAt: serializer.fromJson<DateTime>(json['finishedAt']),
+      duration: serializer.fromJson<int>(json['duration']),
       isFinished: serializer.fromJson<bool>(json['isFinished']),
+      isRoot: serializer.fromJson<bool>(json['isRoot']),
       comment: serializer.fromJson<String?>(json['comment']),
       gameType: serializer.fromJson<int?>(json['gameType']),
       data: serializer.fromJson<String?>(json['data']),
@@ -6178,7 +6236,9 @@ class GamingSession extends DataClass implements Insertable<GamingSession> {
       'gameId': serializer.toJson<int>(gameId),
       'startedAt': serializer.toJson<DateTime>(startedAt),
       'finishedAt': serializer.toJson<DateTime>(finishedAt),
+      'duration': serializer.toJson<int>(duration),
       'isFinished': serializer.toJson<bool>(isFinished),
+      'isRoot': serializer.toJson<bool>(isRoot),
       'comment': serializer.toJson<String?>(comment),
       'gameType': serializer.toJson<int?>(gameType),
       'data': serializer.toJson<String?>(data),
@@ -6191,7 +6251,9 @@ class GamingSession extends DataClass implements Insertable<GamingSession> {
     int? gameId,
     DateTime? startedAt,
     DateTime? finishedAt,
+    int? duration,
     bool? isFinished,
+    bool? isRoot,
     Value<String?> comment = const Value.absent(),
     Value<int?> gameType = const Value.absent(),
     Value<String?> data = const Value.absent(),
@@ -6201,7 +6263,9 @@ class GamingSession extends DataClass implements Insertable<GamingSession> {
     gameId: gameId ?? this.gameId,
     startedAt: startedAt ?? this.startedAt,
     finishedAt: finishedAt ?? this.finishedAt,
+    duration: duration ?? this.duration,
     isFinished: isFinished ?? this.isFinished,
+    isRoot: isRoot ?? this.isRoot,
     comment: comment.present ? comment.value : this.comment,
     gameType: gameType.present ? gameType.value : this.gameType,
     data: data.present ? data.value : this.data,
@@ -6217,9 +6281,11 @@ class GamingSession extends DataClass implements Insertable<GamingSession> {
       finishedAt: data.finishedAt.present
           ? data.finishedAt.value
           : this.finishedAt,
+      duration: data.duration.present ? data.duration.value : this.duration,
       isFinished: data.isFinished.present
           ? data.isFinished.value
           : this.isFinished,
+      isRoot: data.isRoot.present ? data.isRoot.value : this.isRoot,
       comment: data.comment.present ? data.comment.value : this.comment,
       gameType: data.gameType.present ? data.gameType.value : this.gameType,
       data: data.data.present ? data.data.value : this.data,
@@ -6236,7 +6302,9 @@ class GamingSession extends DataClass implements Insertable<GamingSession> {
           ..write('gameId: $gameId, ')
           ..write('startedAt: $startedAt, ')
           ..write('finishedAt: $finishedAt, ')
+          ..write('duration: $duration, ')
           ..write('isFinished: $isFinished, ')
+          ..write('isRoot: $isRoot, ')
           ..write('comment: $comment, ')
           ..write('gameType: $gameType, ')
           ..write('data: $data, ')
@@ -6251,7 +6319,9 @@ class GamingSession extends DataClass implements Insertable<GamingSession> {
     gameId,
     startedAt,
     finishedAt,
+    duration,
     isFinished,
+    isRoot,
     comment,
     gameType,
     data,
@@ -6265,7 +6335,9 @@ class GamingSession extends DataClass implements Insertable<GamingSession> {
           other.gameId == this.gameId &&
           other.startedAt == this.startedAt &&
           other.finishedAt == this.finishedAt &&
+          other.duration == this.duration &&
           other.isFinished == this.isFinished &&
+          other.isRoot == this.isRoot &&
           other.comment == this.comment &&
           other.gameType == this.gameType &&
           other.data == this.data &&
@@ -6277,7 +6349,9 @@ class GamingSessionsCompanion extends UpdateCompanion<GamingSession> {
   final Value<int> gameId;
   final Value<DateTime> startedAt;
   final Value<DateTime> finishedAt;
+  final Value<int> duration;
   final Value<bool> isFinished;
+  final Value<bool> isRoot;
   final Value<String?> comment;
   final Value<int?> gameType;
   final Value<String?> data;
@@ -6287,7 +6361,9 @@ class GamingSessionsCompanion extends UpdateCompanion<GamingSession> {
     this.gameId = const Value.absent(),
     this.startedAt = const Value.absent(),
     this.finishedAt = const Value.absent(),
+    this.duration = const Value.absent(),
     this.isFinished = const Value.absent(),
+    this.isRoot = const Value.absent(),
     this.comment = const Value.absent(),
     this.gameType = const Value.absent(),
     this.data = const Value.absent(),
@@ -6298,20 +6374,25 @@ class GamingSessionsCompanion extends UpdateCompanion<GamingSession> {
     required int gameId,
     required DateTime startedAt,
     required DateTime finishedAt,
+    required int duration,
     this.isFinished = const Value.absent(),
+    this.isRoot = const Value.absent(),
     this.comment = const Value.absent(),
     this.gameType = const Value.absent(),
     this.data = const Value.absent(),
     this.rootSessionId = const Value.absent(),
   }) : gameId = Value(gameId),
        startedAt = Value(startedAt),
-       finishedAt = Value(finishedAt);
+       finishedAt = Value(finishedAt),
+       duration = Value(duration);
   static Insertable<GamingSession> custom({
     Expression<int>? id,
     Expression<int>? gameId,
     Expression<DateTime>? startedAt,
     Expression<DateTime>? finishedAt,
+    Expression<int>? duration,
     Expression<bool>? isFinished,
+    Expression<bool>? isRoot,
     Expression<String>? comment,
     Expression<int>? gameType,
     Expression<String>? data,
@@ -6322,7 +6403,9 @@ class GamingSessionsCompanion extends UpdateCompanion<GamingSession> {
       if (gameId != null) 'game_id': gameId,
       if (startedAt != null) 'started_at': startedAt,
       if (finishedAt != null) 'finished_at': finishedAt,
+      if (duration != null) 'duration': duration,
       if (isFinished != null) 'is_finished': isFinished,
+      if (isRoot != null) 'is_root': isRoot,
       if (comment != null) 'comment': comment,
       if (gameType != null) 'game_type': gameType,
       if (data != null) 'data': data,
@@ -6335,7 +6418,9 @@ class GamingSessionsCompanion extends UpdateCompanion<GamingSession> {
     Value<int>? gameId,
     Value<DateTime>? startedAt,
     Value<DateTime>? finishedAt,
+    Value<int>? duration,
     Value<bool>? isFinished,
+    Value<bool>? isRoot,
     Value<String?>? comment,
     Value<int?>? gameType,
     Value<String?>? data,
@@ -6346,7 +6431,9 @@ class GamingSessionsCompanion extends UpdateCompanion<GamingSession> {
       gameId: gameId ?? this.gameId,
       startedAt: startedAt ?? this.startedAt,
       finishedAt: finishedAt ?? this.finishedAt,
+      duration: duration ?? this.duration,
       isFinished: isFinished ?? this.isFinished,
+      isRoot: isRoot ?? this.isRoot,
       comment: comment ?? this.comment,
       gameType: gameType ?? this.gameType,
       data: data ?? this.data,
@@ -6369,8 +6456,14 @@ class GamingSessionsCompanion extends UpdateCompanion<GamingSession> {
     if (finishedAt.present) {
       map['finished_at'] = Variable<DateTime>(finishedAt.value);
     }
+    if (duration.present) {
+      map['duration'] = Variable<int>(duration.value);
+    }
     if (isFinished.present) {
       map['is_finished'] = Variable<bool>(isFinished.value);
+    }
+    if (isRoot.present) {
+      map['is_root'] = Variable<bool>(isRoot.value);
     }
     if (comment.present) {
       map['comment'] = Variable<String>(comment.value);
@@ -6394,7 +6487,9 @@ class GamingSessionsCompanion extends UpdateCompanion<GamingSession> {
           ..write('gameId: $gameId, ')
           ..write('startedAt: $startedAt, ')
           ..write('finishedAt: $finishedAt, ')
+          ..write('duration: $duration, ')
           ..write('isFinished: $isFinished, ')
+          ..write('isRoot: $isRoot, ')
           ..write('comment: $comment, ')
           ..write('gameType: $gameType, ')
           ..write('data: $data, ')
@@ -8332,6 +8427,816 @@ class RatingsGamesCompanion extends UpdateCompanion<RatingsGame> {
   }
 }
 
+class $GameFilesTable extends GameFiles
+    with TableInfo<$GameFilesTable, GameFile> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GameFilesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _gameIdMeta = const VerificationMeta('gameId');
+  @override
+  late final GeneratedColumn<int> gameId = GeneratedColumn<int>(
+    'game_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES games (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _filePathMeta = const VerificationMeta(
+    'filePath',
+  );
+  @override
+  late final GeneratedColumn<String> filePath = GeneratedColumn<String>(
+    'file_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 255,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _commentMeta = const VerificationMeta(
+    'comment',
+  );
+  @override
+  late final GeneratedColumn<String> comment = GeneratedColumn<String>(
+    'comment',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    gameId,
+    filePath,
+    name,
+    comment,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'game_files';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GameFile> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('game_id')) {
+      context.handle(
+        _gameIdMeta,
+        gameId.isAcceptableOrUnknown(data['game_id']!, _gameIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_gameIdMeta);
+    }
+    if (data.containsKey('file_path')) {
+      context.handle(
+        _filePathMeta,
+        filePath.isAcceptableOrUnknown(data['file_path']!, _filePathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_filePathMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('comment')) {
+      context.handle(
+        _commentMeta,
+        comment.isAcceptableOrUnknown(data['comment']!, _commentMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  GameFile map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GameFile(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      gameId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}game_id'],
+      )!,
+      filePath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}file_path'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      comment: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}comment'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $GameFilesTable createAlias(String alias) {
+    return $GameFilesTable(attachedDatabase, alias);
+  }
+}
+
+class GameFile extends DataClass implements Insertable<GameFile> {
+  final int id;
+  final int gameId;
+  final String filePath;
+  final String name;
+  final String? comment;
+  final DateTime createdAt;
+  const GameFile({
+    required this.id,
+    required this.gameId,
+    required this.filePath,
+    required this.name,
+    this.comment,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['game_id'] = Variable<int>(gameId);
+    map['file_path'] = Variable<String>(filePath);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || comment != null) {
+      map['comment'] = Variable<String>(comment);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  GameFilesCompanion toCompanion(bool nullToAbsent) {
+    return GameFilesCompanion(
+      id: Value(id),
+      gameId: Value(gameId),
+      filePath: Value(filePath),
+      name: Value(name),
+      comment: comment == null && nullToAbsent
+          ? const Value.absent()
+          : Value(comment),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory GameFile.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GameFile(
+      id: serializer.fromJson<int>(json['id']),
+      gameId: serializer.fromJson<int>(json['gameId']),
+      filePath: serializer.fromJson<String>(json['filePath']),
+      name: serializer.fromJson<String>(json['name']),
+      comment: serializer.fromJson<String?>(json['comment']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'gameId': serializer.toJson<int>(gameId),
+      'filePath': serializer.toJson<String>(filePath),
+      'name': serializer.toJson<String>(name),
+      'comment': serializer.toJson<String?>(comment),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  GameFile copyWith({
+    int? id,
+    int? gameId,
+    String? filePath,
+    String? name,
+    Value<String?> comment = const Value.absent(),
+    DateTime? createdAt,
+  }) => GameFile(
+    id: id ?? this.id,
+    gameId: gameId ?? this.gameId,
+    filePath: filePath ?? this.filePath,
+    name: name ?? this.name,
+    comment: comment.present ? comment.value : this.comment,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  GameFile copyWithCompanion(GameFilesCompanion data) {
+    return GameFile(
+      id: data.id.present ? data.id.value : this.id,
+      gameId: data.gameId.present ? data.gameId.value : this.gameId,
+      filePath: data.filePath.present ? data.filePath.value : this.filePath,
+      name: data.name.present ? data.name.value : this.name,
+      comment: data.comment.present ? data.comment.value : this.comment,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GameFile(')
+          ..write('id: $id, ')
+          ..write('gameId: $gameId, ')
+          ..write('filePath: $filePath, ')
+          ..write('name: $name, ')
+          ..write('comment: $comment, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, gameId, filePath, name, comment, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GameFile &&
+          other.id == this.id &&
+          other.gameId == this.gameId &&
+          other.filePath == this.filePath &&
+          other.name == this.name &&
+          other.comment == this.comment &&
+          other.createdAt == this.createdAt);
+}
+
+class GameFilesCompanion extends UpdateCompanion<GameFile> {
+  final Value<int> id;
+  final Value<int> gameId;
+  final Value<String> filePath;
+  final Value<String> name;
+  final Value<String?> comment;
+  final Value<DateTime> createdAt;
+  const GameFilesCompanion({
+    this.id = const Value.absent(),
+    this.gameId = const Value.absent(),
+    this.filePath = const Value.absent(),
+    this.name = const Value.absent(),
+    this.comment = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  GameFilesCompanion.insert({
+    this.id = const Value.absent(),
+    required int gameId,
+    required String filePath,
+    required String name,
+    this.comment = const Value.absent(),
+    required DateTime createdAt,
+  }) : gameId = Value(gameId),
+       filePath = Value(filePath),
+       name = Value(name),
+       createdAt = Value(createdAt);
+  static Insertable<GameFile> custom({
+    Expression<int>? id,
+    Expression<int>? gameId,
+    Expression<String>? filePath,
+    Expression<String>? name,
+    Expression<String>? comment,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (gameId != null) 'game_id': gameId,
+      if (filePath != null) 'file_path': filePath,
+      if (name != null) 'name': name,
+      if (comment != null) 'comment': comment,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  GameFilesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? gameId,
+    Value<String>? filePath,
+    Value<String>? name,
+    Value<String?>? comment,
+    Value<DateTime>? createdAt,
+  }) {
+    return GameFilesCompanion(
+      id: id ?? this.id,
+      gameId: gameId ?? this.gameId,
+      filePath: filePath ?? this.filePath,
+      name: name ?? this.name,
+      comment: comment ?? this.comment,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (gameId.present) {
+      map['game_id'] = Variable<int>(gameId.value);
+    }
+    if (filePath.present) {
+      map['file_path'] = Variable<String>(filePath.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (comment.present) {
+      map['comment'] = Variable<String>(comment.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GameFilesCompanion(')
+          ..write('id: $id, ')
+          ..write('gameId: $gameId, ')
+          ..write('filePath: $filePath, ')
+          ..write('name: $name, ')
+          ..write('comment: $comment, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $GamePhotosTable extends GamePhotos
+    with TableInfo<$GamePhotosTable, GamePhoto> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GamePhotosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _gameIdMeta = const VerificationMeta('gameId');
+  @override
+  late final GeneratedColumn<int> gameId = GeneratedColumn<int>(
+    'game_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES games (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<int> sessionId = GeneratedColumn<int>(
+    'session_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES gaming_sessions (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _photoPathMeta = const VerificationMeta(
+    'photoPath',
+  );
+  @override
+  late final GeneratedColumn<String> photoPath = GeneratedColumn<String>(
+    'photo_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _commentMeta = const VerificationMeta(
+    'comment',
+  );
+  @override
+  late final GeneratedColumn<String> comment = GeneratedColumn<String>(
+    'comment',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    gameId,
+    sessionId,
+    photoPath,
+    comment,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'game_photos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GamePhoto> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('game_id')) {
+      context.handle(
+        _gameIdMeta,
+        gameId.isAcceptableOrUnknown(data['game_id']!, _gameIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_gameIdMeta);
+    }
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    }
+    if (data.containsKey('photo_path')) {
+      context.handle(
+        _photoPathMeta,
+        photoPath.isAcceptableOrUnknown(data['photo_path']!, _photoPathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_photoPathMeta);
+    }
+    if (data.containsKey('comment')) {
+      context.handle(
+        _commentMeta,
+        comment.isAcceptableOrUnknown(data['comment']!, _commentMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  GamePhoto map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GamePhoto(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      gameId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}game_id'],
+      )!,
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}session_id'],
+      ),
+      photoPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}photo_path'],
+      )!,
+      comment: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}comment'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $GamePhotosTable createAlias(String alias) {
+    return $GamePhotosTable(attachedDatabase, alias);
+  }
+}
+
+class GamePhoto extends DataClass implements Insertable<GamePhoto> {
+  final int id;
+  final int gameId;
+  final int? sessionId;
+  final String photoPath;
+  final String? comment;
+  final DateTime createdAt;
+  const GamePhoto({
+    required this.id,
+    required this.gameId,
+    this.sessionId,
+    required this.photoPath,
+    this.comment,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['game_id'] = Variable<int>(gameId);
+    if (!nullToAbsent || sessionId != null) {
+      map['session_id'] = Variable<int>(sessionId);
+    }
+    map['photo_path'] = Variable<String>(photoPath);
+    if (!nullToAbsent || comment != null) {
+      map['comment'] = Variable<String>(comment);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  GamePhotosCompanion toCompanion(bool nullToAbsent) {
+    return GamePhotosCompanion(
+      id: Value(id),
+      gameId: Value(gameId),
+      sessionId: sessionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sessionId),
+      photoPath: Value(photoPath),
+      comment: comment == null && nullToAbsent
+          ? const Value.absent()
+          : Value(comment),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory GamePhoto.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GamePhoto(
+      id: serializer.fromJson<int>(json['id']),
+      gameId: serializer.fromJson<int>(json['gameId']),
+      sessionId: serializer.fromJson<int?>(json['sessionId']),
+      photoPath: serializer.fromJson<String>(json['photoPath']),
+      comment: serializer.fromJson<String?>(json['comment']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'gameId': serializer.toJson<int>(gameId),
+      'sessionId': serializer.toJson<int?>(sessionId),
+      'photoPath': serializer.toJson<String>(photoPath),
+      'comment': serializer.toJson<String?>(comment),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  GamePhoto copyWith({
+    int? id,
+    int? gameId,
+    Value<int?> sessionId = const Value.absent(),
+    String? photoPath,
+    Value<String?> comment = const Value.absent(),
+    DateTime? createdAt,
+  }) => GamePhoto(
+    id: id ?? this.id,
+    gameId: gameId ?? this.gameId,
+    sessionId: sessionId.present ? sessionId.value : this.sessionId,
+    photoPath: photoPath ?? this.photoPath,
+    comment: comment.present ? comment.value : this.comment,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  GamePhoto copyWithCompanion(GamePhotosCompanion data) {
+    return GamePhoto(
+      id: data.id.present ? data.id.value : this.id,
+      gameId: data.gameId.present ? data.gameId.value : this.gameId,
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      photoPath: data.photoPath.present ? data.photoPath.value : this.photoPath,
+      comment: data.comment.present ? data.comment.value : this.comment,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GamePhoto(')
+          ..write('id: $id, ')
+          ..write('gameId: $gameId, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('photoPath: $photoPath, ')
+          ..write('comment: $comment, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, gameId, sessionId, photoPath, comment, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GamePhoto &&
+          other.id == this.id &&
+          other.gameId == this.gameId &&
+          other.sessionId == this.sessionId &&
+          other.photoPath == this.photoPath &&
+          other.comment == this.comment &&
+          other.createdAt == this.createdAt);
+}
+
+class GamePhotosCompanion extends UpdateCompanion<GamePhoto> {
+  final Value<int> id;
+  final Value<int> gameId;
+  final Value<int?> sessionId;
+  final Value<String> photoPath;
+  final Value<String?> comment;
+  final Value<DateTime> createdAt;
+  const GamePhotosCompanion({
+    this.id = const Value.absent(),
+    this.gameId = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    this.photoPath = const Value.absent(),
+    this.comment = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  GamePhotosCompanion.insert({
+    this.id = const Value.absent(),
+    required int gameId,
+    this.sessionId = const Value.absent(),
+    required String photoPath,
+    this.comment = const Value.absent(),
+    required DateTime createdAt,
+  }) : gameId = Value(gameId),
+       photoPath = Value(photoPath),
+       createdAt = Value(createdAt);
+  static Insertable<GamePhoto> custom({
+    Expression<int>? id,
+    Expression<int>? gameId,
+    Expression<int>? sessionId,
+    Expression<String>? photoPath,
+    Expression<String>? comment,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (gameId != null) 'game_id': gameId,
+      if (sessionId != null) 'session_id': sessionId,
+      if (photoPath != null) 'photo_path': photoPath,
+      if (comment != null) 'comment': comment,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  GamePhotosCompanion copyWith({
+    Value<int>? id,
+    Value<int>? gameId,
+    Value<int?>? sessionId,
+    Value<String>? photoPath,
+    Value<String?>? comment,
+    Value<DateTime>? createdAt,
+  }) {
+    return GamePhotosCompanion(
+      id: id ?? this.id,
+      gameId: gameId ?? this.gameId,
+      sessionId: sessionId ?? this.sessionId,
+      photoPath: photoPath ?? this.photoPath,
+      comment: comment ?? this.comment,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (gameId.present) {
+      map['game_id'] = Variable<int>(gameId.value);
+    }
+    if (sessionId.present) {
+      map['session_id'] = Variable<int>(sessionId.value);
+    }
+    if (photoPath.present) {
+      map['photo_path'] = Variable<String>(photoPath.value);
+    }
+    if (comment.present) {
+      map['comment'] = Variable<String>(comment.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GamePhotosCompanion(')
+          ..write('id: $id, ')
+          ..write('gameId: $gameId, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('photoPath: $photoPath, ')
+          ..write('comment: $comment, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -8370,6 +9275,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $NotesTable notes = $NotesTable(this);
   late final $RatingsTable ratings = $RatingsTable(this);
   late final $RatingsGamesTable ratingsGames = $RatingsGamesTable(this);
+  late final $GameFilesTable gameFiles = $GameFilesTable(this);
+  late final $GamePhotosTable gamePhotos = $GamePhotosTable(this);
   late final ArtistDao artistDao = ArtistDao(this as AppDatabase);
   late final CountingTemplateDao countingTemplateDao = CountingTemplateDao(
     this as AppDatabase,
@@ -8424,6 +9331,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     notes,
     ratings,
     ratingsGames,
+    gameFiles,
+    gamePhotos,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -8695,6 +9604,27 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('ratings_games', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'games',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('game_files', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'games',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('game_photos', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'gaming_sessions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('game_photos', kind: UpdateKind.update)],
     ),
   ]);
   @override
@@ -9016,6 +9946,42 @@ final class $$GamesTableReferences
     ).filter((f) => f.gameId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_ratingsGamesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$GameFilesTable, List<GameFile>>
+  _gameFilesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.gameFiles,
+    aliasName: $_aliasNameGenerator(db.games.id, db.gameFiles.gameId),
+  );
+
+  $$GameFilesTableProcessedTableManager get gameFilesRefs {
+    final manager = $$GameFilesTableTableManager(
+      $_db,
+      $_db.gameFiles,
+    ).filter((f) => f.gameId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_gameFilesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$GamePhotosTable, List<GamePhoto>>
+  _gamePhotosRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.gamePhotos,
+    aliasName: $_aliasNameGenerator(db.games.id, db.gamePhotos.gameId),
+  );
+
+  $$GamePhotosTableProcessedTableManager get gamePhotosRefs {
+    final manager = $$GamePhotosTableTableManager(
+      $_db,
+      $_db.gamePhotos,
+    ).filter((f) => f.gameId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_gamePhotosRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -9433,6 +10399,56 @@ class $$GamesTableFilterComposer extends Composer<_$AppDatabase, $GamesTable> {
           }) => $$RatingsGamesTableFilterComposer(
             $db: $db,
             $table: $db.ratingsGames,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> gameFilesRefs(
+    Expression<bool> Function($$GameFilesTableFilterComposer f) f,
+  ) {
+    final $$GameFilesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.gameFiles,
+      getReferencedColumn: (t) => t.gameId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GameFilesTableFilterComposer(
+            $db: $db,
+            $table: $db.gameFiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> gamePhotosRefs(
+    Expression<bool> Function($$GamePhotosTableFilterComposer f) f,
+  ) {
+    final $$GamePhotosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.gamePhotos,
+      getReferencedColumn: (t) => t.gameId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GamePhotosTableFilterComposer(
+            $db: $db,
+            $table: $db.gamePhotos,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -9918,6 +10934,56 @@ class $$GamesTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> gameFilesRefs<T extends Object>(
+    Expression<T> Function($$GameFilesTableAnnotationComposer a) f,
+  ) {
+    final $$GameFilesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.gameFiles,
+      getReferencedColumn: (t) => t.gameId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GameFilesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.gameFiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> gamePhotosRefs<T extends Object>(
+    Expression<T> Function($$GamePhotosTableAnnotationComposer a) f,
+  ) {
+    final $$GamePhotosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.gamePhotos,
+      getReferencedColumn: (t) => t.gameId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GamePhotosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.gamePhotos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$GamesTableTableManager
@@ -9948,6 +11014,8 @@ class $$GamesTableTableManager
             bool gamingSessionsExpansionsRefs,
             bool notesRefs,
             bool ratingsGamesRefs,
+            bool gameFilesRefs,
+            bool gamePhotosRefs,
           })
         > {
   $$GamesTableTableManager(_$AppDatabase db, $GamesTable table)
@@ -10035,6 +11103,8 @@ class $$GamesTableTableManager
                 gamingSessionsExpansionsRefs = false,
                 notesRefs = false,
                 ratingsGamesRefs = false,
+                gameFilesRefs = false,
+                gamePhotosRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -10055,6 +11125,8 @@ class $$GamesTableTableManager
                       db.gamingSessionsExpansions,
                     if (notesRefs) db.notes,
                     if (ratingsGamesRefs) db.ratingsGames,
+                    if (gameFilesRefs) db.gameFiles,
+                    if (gamePhotosRefs) db.gamePhotos,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -10334,6 +11406,40 @@ class $$GamesTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (gameFilesRefs)
+                        await $_getPrefetchedData<Game, $GamesTable, GameFile>(
+                          currentTable: table,
+                          referencedTable: $$GamesTableReferences
+                              ._gameFilesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$GamesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).gameFilesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.gameId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (gamePhotosRefs)
+                        await $_getPrefetchedData<Game, $GamesTable, GamePhoto>(
+                          currentTable: table,
+                          referencedTable: $$GamesTableReferences
+                              ._gamePhotosRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$GamesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).gamePhotosRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.gameId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -10369,6 +11475,8 @@ typedef $$GamesTableProcessedTableManager =
         bool gamingSessionsExpansionsRefs,
         bool notesRefs,
         bool ratingsGamesRefs,
+        bool gameFilesRefs,
+        bool gamePhotosRefs,
       })
     >;
 typedef $$ComponentTypesTableCreateCompanionBuilder =
@@ -17693,7 +18801,9 @@ typedef $$GamingSessionsTableCreateCompanionBuilder =
       required int gameId,
       required DateTime startedAt,
       required DateTime finishedAt,
+      required int duration,
       Value<bool> isFinished,
+      Value<bool> isRoot,
       Value<String?> comment,
       Value<int?> gameType,
       Value<String?> data,
@@ -17705,7 +18815,9 @@ typedef $$GamingSessionsTableUpdateCompanionBuilder =
       Value<int> gameId,
       Value<DateTime> startedAt,
       Value<DateTime> finishedAt,
+      Value<int> duration,
       Value<bool> isFinished,
+      Value<bool> isRoot,
       Value<String?> comment,
       Value<int?> gameType,
       Value<String?> data,
@@ -17815,6 +18927,27 @@ final class $$GamingSessionsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$GamePhotosTable, List<GamePhoto>>
+  _gamePhotosRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.gamePhotos,
+    aliasName: $_aliasNameGenerator(
+      db.gamingSessions.id,
+      db.gamePhotos.sessionId,
+    ),
+  );
+
+  $$GamePhotosTableProcessedTableManager get gamePhotosRefs {
+    final manager = $$GamePhotosTableTableManager(
+      $_db,
+      $_db.gamePhotos,
+    ).filter((f) => f.sessionId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_gamePhotosRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$GamingSessionsTableFilterComposer
@@ -17841,8 +18974,18 @@ class $$GamingSessionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get duration => $composableBuilder(
+    column: $table.duration,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<bool> get isFinished => $composableBuilder(
     column: $table.isFinished,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isRoot => $composableBuilder(
+    column: $table.isRoot,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -17958,6 +19101,31 @@ class $$GamingSessionsTableFilterComposer
     );
     return f(composer);
   }
+
+  Expression<bool> gamePhotosRefs(
+    Expression<bool> Function($$GamePhotosTableFilterComposer f) f,
+  ) {
+    final $$GamePhotosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.gamePhotos,
+      getReferencedColumn: (t) => t.sessionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GamePhotosTableFilterComposer(
+            $db: $db,
+            $table: $db.gamePhotos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$GamingSessionsTableOrderingComposer
@@ -17984,8 +19152,18 @@ class $$GamingSessionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get duration => $composableBuilder(
+    column: $table.duration,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isFinished => $composableBuilder(
     column: $table.isFinished,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isRoot => $composableBuilder(
+    column: $table.isRoot,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -18071,10 +19249,16 @@ class $$GamingSessionsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get duration =>
+      $composableBuilder(column: $table.duration, builder: (column) => column);
+
   GeneratedColumn<bool> get isFinished => $composableBuilder(
     column: $table.isFinished,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get isRoot =>
+      $composableBuilder(column: $table.isRoot, builder: (column) => column);
 
   GeneratedColumn<String> get comment =>
       $composableBuilder(column: $table.comment, builder: (column) => column);
@@ -18183,6 +19367,31 @@ class $$GamingSessionsTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> gamePhotosRefs<T extends Object>(
+    Expression<T> Function($$GamePhotosTableAnnotationComposer a) f,
+  ) {
+    final $$GamePhotosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.gamePhotos,
+      getReferencedColumn: (t) => t.sessionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GamePhotosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.gamePhotos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$GamingSessionsTableTableManager
@@ -18203,6 +19412,7 @@ class $$GamingSessionsTableTableManager
             bool rootSessionId,
             bool gamingSessionsExpansionsRefs,
             bool gamingSessionsGamersRefs,
+            bool gamePhotosRefs,
           })
         > {
   $$GamingSessionsTableTableManager(
@@ -18224,7 +19434,9 @@ class $$GamingSessionsTableTableManager
                 Value<int> gameId = const Value.absent(),
                 Value<DateTime> startedAt = const Value.absent(),
                 Value<DateTime> finishedAt = const Value.absent(),
+                Value<int> duration = const Value.absent(),
                 Value<bool> isFinished = const Value.absent(),
+                Value<bool> isRoot = const Value.absent(),
                 Value<String?> comment = const Value.absent(),
                 Value<int?> gameType = const Value.absent(),
                 Value<String?> data = const Value.absent(),
@@ -18234,7 +19446,9 @@ class $$GamingSessionsTableTableManager
                 gameId: gameId,
                 startedAt: startedAt,
                 finishedAt: finishedAt,
+                duration: duration,
                 isFinished: isFinished,
+                isRoot: isRoot,
                 comment: comment,
                 gameType: gameType,
                 data: data,
@@ -18246,7 +19460,9 @@ class $$GamingSessionsTableTableManager
                 required int gameId,
                 required DateTime startedAt,
                 required DateTime finishedAt,
+                required int duration,
                 Value<bool> isFinished = const Value.absent(),
+                Value<bool> isRoot = const Value.absent(),
                 Value<String?> comment = const Value.absent(),
                 Value<int?> gameType = const Value.absent(),
                 Value<String?> data = const Value.absent(),
@@ -18256,7 +19472,9 @@ class $$GamingSessionsTableTableManager
                 gameId: gameId,
                 startedAt: startedAt,
                 finishedAt: finishedAt,
+                duration: duration,
                 isFinished: isFinished,
+                isRoot: isRoot,
                 comment: comment,
                 gameType: gameType,
                 data: data,
@@ -18276,6 +19494,7 @@ class $$GamingSessionsTableTableManager
                 rootSessionId = false,
                 gamingSessionsExpansionsRefs = false,
                 gamingSessionsGamersRefs = false,
+                gamePhotosRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -18283,6 +19502,7 @@ class $$GamingSessionsTableTableManager
                     if (gamingSessionsExpansionsRefs)
                       db.gamingSessionsExpansions,
                     if (gamingSessionsGamersRefs) db.gamingSessionsGamers,
+                    if (gamePhotosRefs) db.gamePhotos,
                   ],
                   addJoins:
                       <
@@ -18377,6 +19597,27 @@ class $$GamingSessionsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (gamePhotosRefs)
+                        await $_getPrefetchedData<
+                          GamingSession,
+                          $GamingSessionsTable,
+                          GamePhoto
+                        >(
+                          currentTable: table,
+                          referencedTable: $$GamingSessionsTableReferences
+                              ._gamePhotosRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$GamingSessionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).gamePhotosRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.sessionId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -18402,6 +19643,7 @@ typedef $$GamingSessionsTableProcessedTableManager =
         bool rootSessionId,
         bool gamingSessionsExpansionsRefs,
         bool gamingSessionsGamersRefs,
+        bool gamePhotosRefs,
       })
     >;
 typedef $$GamingSessionsExpansionsTableCreateCompanionBuilder =
@@ -20612,6 +21854,756 @@ typedef $$RatingsGamesTableProcessedTableManager =
       RatingsGame,
       PrefetchHooks Function({bool ratingId, bool gameId})
     >;
+typedef $$GameFilesTableCreateCompanionBuilder =
+    GameFilesCompanion Function({
+      Value<int> id,
+      required int gameId,
+      required String filePath,
+      required String name,
+      Value<String?> comment,
+      required DateTime createdAt,
+    });
+typedef $$GameFilesTableUpdateCompanionBuilder =
+    GameFilesCompanion Function({
+      Value<int> id,
+      Value<int> gameId,
+      Value<String> filePath,
+      Value<String> name,
+      Value<String?> comment,
+      Value<DateTime> createdAt,
+    });
+
+final class $$GameFilesTableReferences
+    extends BaseReferences<_$AppDatabase, $GameFilesTable, GameFile> {
+  $$GameFilesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $GamesTable _gameIdTable(_$AppDatabase db) => db.games.createAlias(
+    $_aliasNameGenerator(db.gameFiles.gameId, db.games.id),
+  );
+
+  $$GamesTableProcessedTableManager get gameId {
+    final $_column = $_itemColumn<int>('game_id')!;
+
+    final manager = $$GamesTableTableManager(
+      $_db,
+      $_db.games,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_gameIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$GameFilesTableFilterComposer
+    extends Composer<_$AppDatabase, $GameFilesTable> {
+  $$GameFilesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get filePath => $composableBuilder(
+    column: $table.filePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get comment => $composableBuilder(
+    column: $table.comment,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$GamesTableFilterComposer get gameId {
+    final $$GamesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.gameId,
+      referencedTable: $db.games,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GamesTableFilterComposer(
+            $db: $db,
+            $table: $db.games,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GameFilesTableOrderingComposer
+    extends Composer<_$AppDatabase, $GameFilesTable> {
+  $$GameFilesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get filePath => $composableBuilder(
+    column: $table.filePath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get comment => $composableBuilder(
+    column: $table.comment,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$GamesTableOrderingComposer get gameId {
+    final $$GamesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.gameId,
+      referencedTable: $db.games,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GamesTableOrderingComposer(
+            $db: $db,
+            $table: $db.games,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GameFilesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GameFilesTable> {
+  $$GameFilesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get filePath =>
+      $composableBuilder(column: $table.filePath, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get comment =>
+      $composableBuilder(column: $table.comment, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$GamesTableAnnotationComposer get gameId {
+    final $$GamesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.gameId,
+      referencedTable: $db.games,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GamesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.games,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GameFilesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GameFilesTable,
+          GameFile,
+          $$GameFilesTableFilterComposer,
+          $$GameFilesTableOrderingComposer,
+          $$GameFilesTableAnnotationComposer,
+          $$GameFilesTableCreateCompanionBuilder,
+          $$GameFilesTableUpdateCompanionBuilder,
+          (GameFile, $$GameFilesTableReferences),
+          GameFile,
+          PrefetchHooks Function({bool gameId})
+        > {
+  $$GameFilesTableTableManager(_$AppDatabase db, $GameFilesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GameFilesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GameFilesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GameFilesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> gameId = const Value.absent(),
+                Value<String> filePath = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> comment = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => GameFilesCompanion(
+                id: id,
+                gameId: gameId,
+                filePath: filePath,
+                name: name,
+                comment: comment,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int gameId,
+                required String filePath,
+                required String name,
+                Value<String?> comment = const Value.absent(),
+                required DateTime createdAt,
+              }) => GameFilesCompanion.insert(
+                id: id,
+                gameId: gameId,
+                filePath: filePath,
+                name: name,
+                comment: comment,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$GameFilesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({gameId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (gameId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.gameId,
+                                referencedTable: $$GameFilesTableReferences
+                                    ._gameIdTable(db),
+                                referencedColumn: $$GameFilesTableReferences
+                                    ._gameIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$GameFilesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GameFilesTable,
+      GameFile,
+      $$GameFilesTableFilterComposer,
+      $$GameFilesTableOrderingComposer,
+      $$GameFilesTableAnnotationComposer,
+      $$GameFilesTableCreateCompanionBuilder,
+      $$GameFilesTableUpdateCompanionBuilder,
+      (GameFile, $$GameFilesTableReferences),
+      GameFile,
+      PrefetchHooks Function({bool gameId})
+    >;
+typedef $$GamePhotosTableCreateCompanionBuilder =
+    GamePhotosCompanion Function({
+      Value<int> id,
+      required int gameId,
+      Value<int?> sessionId,
+      required String photoPath,
+      Value<String?> comment,
+      required DateTime createdAt,
+    });
+typedef $$GamePhotosTableUpdateCompanionBuilder =
+    GamePhotosCompanion Function({
+      Value<int> id,
+      Value<int> gameId,
+      Value<int?> sessionId,
+      Value<String> photoPath,
+      Value<String?> comment,
+      Value<DateTime> createdAt,
+    });
+
+final class $$GamePhotosTableReferences
+    extends BaseReferences<_$AppDatabase, $GamePhotosTable, GamePhoto> {
+  $$GamePhotosTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $GamesTable _gameIdTable(_$AppDatabase db) => db.games.createAlias(
+    $_aliasNameGenerator(db.gamePhotos.gameId, db.games.id),
+  );
+
+  $$GamesTableProcessedTableManager get gameId {
+    final $_column = $_itemColumn<int>('game_id')!;
+
+    final manager = $$GamesTableTableManager(
+      $_db,
+      $_db.games,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_gameIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $GamingSessionsTable _sessionIdTable(_$AppDatabase db) =>
+      db.gamingSessions.createAlias(
+        $_aliasNameGenerator(db.gamePhotos.sessionId, db.gamingSessions.id),
+      );
+
+  $$GamingSessionsTableProcessedTableManager? get sessionId {
+    final $_column = $_itemColumn<int>('session_id');
+    if ($_column == null) return null;
+    final manager = $$GamingSessionsTableTableManager(
+      $_db,
+      $_db.gamingSessions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sessionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$GamePhotosTableFilterComposer
+    extends Composer<_$AppDatabase, $GamePhotosTable> {
+  $$GamePhotosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get photoPath => $composableBuilder(
+    column: $table.photoPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get comment => $composableBuilder(
+    column: $table.comment,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$GamesTableFilterComposer get gameId {
+    final $$GamesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.gameId,
+      referencedTable: $db.games,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GamesTableFilterComposer(
+            $db: $db,
+            $table: $db.games,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$GamingSessionsTableFilterComposer get sessionId {
+    final $$GamingSessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.gamingSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GamingSessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.gamingSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GamePhotosTableOrderingComposer
+    extends Composer<_$AppDatabase, $GamePhotosTable> {
+  $$GamePhotosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get photoPath => $composableBuilder(
+    column: $table.photoPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get comment => $composableBuilder(
+    column: $table.comment,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$GamesTableOrderingComposer get gameId {
+    final $$GamesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.gameId,
+      referencedTable: $db.games,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GamesTableOrderingComposer(
+            $db: $db,
+            $table: $db.games,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$GamingSessionsTableOrderingComposer get sessionId {
+    final $$GamingSessionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.gamingSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GamingSessionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.gamingSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GamePhotosTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GamePhotosTable> {
+  $$GamePhotosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get photoPath =>
+      $composableBuilder(column: $table.photoPath, builder: (column) => column);
+
+  GeneratedColumn<String> get comment =>
+      $composableBuilder(column: $table.comment, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$GamesTableAnnotationComposer get gameId {
+    final $$GamesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.gameId,
+      referencedTable: $db.games,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GamesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.games,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$GamingSessionsTableAnnotationComposer get sessionId {
+    final $$GamingSessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.gamingSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GamingSessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.gamingSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GamePhotosTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GamePhotosTable,
+          GamePhoto,
+          $$GamePhotosTableFilterComposer,
+          $$GamePhotosTableOrderingComposer,
+          $$GamePhotosTableAnnotationComposer,
+          $$GamePhotosTableCreateCompanionBuilder,
+          $$GamePhotosTableUpdateCompanionBuilder,
+          (GamePhoto, $$GamePhotosTableReferences),
+          GamePhoto,
+          PrefetchHooks Function({bool gameId, bool sessionId})
+        > {
+  $$GamePhotosTableTableManager(_$AppDatabase db, $GamePhotosTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GamePhotosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GamePhotosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GamePhotosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> gameId = const Value.absent(),
+                Value<int?> sessionId = const Value.absent(),
+                Value<String> photoPath = const Value.absent(),
+                Value<String?> comment = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => GamePhotosCompanion(
+                id: id,
+                gameId: gameId,
+                sessionId: sessionId,
+                photoPath: photoPath,
+                comment: comment,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int gameId,
+                Value<int?> sessionId = const Value.absent(),
+                required String photoPath,
+                Value<String?> comment = const Value.absent(),
+                required DateTime createdAt,
+              }) => GamePhotosCompanion.insert(
+                id: id,
+                gameId: gameId,
+                sessionId: sessionId,
+                photoPath: photoPath,
+                comment: comment,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$GamePhotosTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({gameId = false, sessionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (gameId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.gameId,
+                                referencedTable: $$GamePhotosTableReferences
+                                    ._gameIdTable(db),
+                                referencedColumn: $$GamePhotosTableReferences
+                                    ._gameIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+                    if (sessionId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.sessionId,
+                                referencedTable: $$GamePhotosTableReferences
+                                    ._sessionIdTable(db),
+                                referencedColumn: $$GamePhotosTableReferences
+                                    ._sessionIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$GamePhotosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GamePhotosTable,
+      GamePhoto,
+      $$GamePhotosTableFilterComposer,
+      $$GamePhotosTableOrderingComposer,
+      $$GamePhotosTableAnnotationComposer,
+      $$GamePhotosTableCreateCompanionBuilder,
+      $$GamePhotosTableUpdateCompanionBuilder,
+      (GamePhoto, $$GamePhotosTableReferences),
+      GamePhoto,
+      PrefetchHooks Function({bool gameId, bool sessionId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -20675,4 +22667,8 @@ class $AppDatabaseManager {
       $$RatingsTableTableManager(_db, _db.ratings);
   $$RatingsGamesTableTableManager get ratingsGames =>
       $$RatingsGamesTableTableManager(_db, _db.ratingsGames);
+  $$GameFilesTableTableManager get gameFiles =>
+      $$GameFilesTableTableManager(_db, _db.gameFiles);
+  $$GamePhotosTableTableManager get gamePhotos =>
+      $$GamePhotosTableTableManager(_db, _db.gamePhotos);
 }

@@ -16,6 +16,7 @@ import 'package:bg_tools/core/widgets/export.dart';
 import 'package:bg_tools/features/session_runner/categories.dart';
 import 'package:bg_tools/screens/gaming_session/form_widgets/gamer_card_widget.dart';
 import 'package:bg_tools/screens/gaming_session/form_widgets/gamer_form_detail_widget.dart';
+import 'package:material_duration_picker_plus/material_duration_picker_plus.dart';
 
 class GamingSessionFormScreen extends ConsumerStatefulWidget {
   final int? gamingSessionId;
@@ -41,7 +42,9 @@ class _GamingSessionFormScreenState
   Set<int> _selectedExpansionIds = {};
   DateTime _startedAt = DateTime.now();
   bool _isFinished = true;
+  bool _isRoot = true;
   DateTime _finishedAt = DateTime.now();
+  Duration _duration = Duration.zero;
   List<Gamer> _allGamers = [];
   GamingSession? _selectedGamingSession;
   GameTypeEnum? _selectedGameType;
@@ -88,9 +91,11 @@ class _GamingSessionFormScreenState
         );
       }
       _isFinished = gamingSession.isFinished;
+      _isRoot = gamingSession.isRoot;
       _selectedExpansionIds = gamingSessionData!.selectedExpansionIds;
       _startedAt = gamingSession.startedAt;
       _finishedAt = gamingSession.finishedAt;
+      _duration = Duration(seconds: gamingSession.duration);
       if (gamersData.isNotEmpty) {
         for (final gamerData in gamingSessionData!.gamers) {
           _selectedGamers[gamerData.gamer.id] = gamerData;
@@ -214,6 +219,8 @@ class _GamingSessionFormScreenState
         startedAt: Value(_startedAt),
         finishedAt: Value(_finishedAt),
         isFinished: Value(_isFinished),
+        duration: Value(_duration.inSeconds),
+        isRoot: Value(_isRoot),
         comment: Value(_commentController.text),
         gameType: Value(_selectedGameType!.id),
         rootSessionId: Value(_selectedGamingSession?.id),
@@ -490,11 +497,64 @@ class _GamingSessionFormScreenState
                         ],
                       ),
 
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Продолжительность партии:\n${formatDuration(_duration.inSeconds)}',
+                              style: TextStyle(fontSize: 16),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Tooltip(
+                            message: 'Установить продолжительность партии',
+                            child: InkWell(
+                              onTap: () {
+                                showDurationPicker(
+                                  context: context,
+                                  durationPickerMode: DurationPickerMode.hms,
+                                  initialDuration: _duration,
+                                ).then((Duration? result) {
+                                  if (result != null) {
+                                    setState(() => _duration = result);
+                                  }
+                                });
+                              },
+                              borderRadius: BorderRadius.circular(8),
+                              child: Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: Colors.blue.shade50,
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: Colors.blue.shade200,
+                                  ),
+                                ),
+                                child: const Icon(
+                                  Icons.timelapse,
+                                  color: Colors.blue,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+
                       CheckboxListTile(
                         title: Text('Партия закончена?'),
                         value: _isFinished,
                         onChanged: (value) {
                           setState(() => _isFinished = value!);
+                        },
+                        controlAffinity: ListTileControlAffinity.leading,
+                      ),
+
+                      CheckboxListTile(
+                        title: Text('Является первой партией в цепочке?'),
+                        value: _isRoot,
+                        onChanged: (value) {
+                          setState(() => _isRoot = value!);
                         },
                         controlAffinity: ListTileControlAffinity.leading,
                       ),

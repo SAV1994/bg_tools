@@ -38,6 +38,8 @@ part 'app_database.g.dart';
     Ratings,
     RatingsGames,
     Tags,
+    GameFiles,
+    GamePhotos,
   ],
   daos: [
     ArtistDao,

@@ -749,6 +749,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.13.0"
+  material_duration_picker_plus:
+    dependency: "direct main"
+    description:
+      name: material_duration_picker_plus
+      sha256: "2799378135e818d3ca2e076e0bb3cc0b4ab1502675c2e3b1a00803c7f4b762a2"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.2"
   meta:
     dependency: transitive
     description:

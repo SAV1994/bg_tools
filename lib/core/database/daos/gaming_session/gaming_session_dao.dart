@@ -132,6 +132,18 @@ class GamingSessionDao extends DatabaseAccessor<AppDatabase>
     return updateResult > 0;
   }
 
+  // Редактирование (только сессия)
+  Future<bool> updOnlyInstance(
+    int gamingSessionId,
+    GamingSessionsCompanion gamingSession,
+  ) async {
+    final updateResult = await (update(
+      gamingSessions,
+    )..where((gs) => gs.id.equals(gamingSessionId))).write(gamingSession);
+
+    return updateResult > 0;
+  }
+
   // Удаление
   Future<int> delInstance(int gamingSessionId) async {
     return await (delete(
@@ -237,6 +249,22 @@ class GamingSessionDao extends DatabaseAccessor<AppDatabase>
         sessionParts: [],
         linkedSessions: [],
       );
+    }).toList();
+  }
+
+  // Игровые сессии
+  Future<List<GamingSessionData>> getAll() async {
+    SimpleSelectStatement query = _getBaseQuery();
+    final joinedQuery = query.join([
+      innerJoin(games, games.id.equalsExp(gamingSessions.gameId)),
+    ]);
+
+    final rows = await joinedQuery.get();
+    return rows.map((row) {
+      final Game game = row.readTable(games);
+      final GamingSession gamingSession = row.readTable(gamingSessions);
+
+      return GamingSessionData(gamingSession: gamingSession, game: game);
     }).toList();
   }
 

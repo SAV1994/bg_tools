@@ -99,6 +99,31 @@ class _GamingSessionDetailScreenState
       totalDuration = getTotaDuration(durationList) as String;
     }
 
+    String? totalDurationAll;
+    if (data.linkedSessions.isNotEmpty) {
+      List<Duration> durationList = data.linkedSessions
+          .map(
+            (session) =>
+                getDuration(
+                      session.startedAt,
+                      session.finishedAt,
+                      convertToStr: false,
+                    )
+                    as Duration,
+          )
+          .toList();
+      durationList.add(
+        getDuration(
+              gamingSession.startedAt,
+              gamingSession.finishedAt,
+              convertToStr: false,
+            )
+            as Duration,
+      );
+
+      totalDurationAll = getTotaDuration(durationList) as String;
+    }
+
     return Scrollbar(
       thumbVisibility: true,
       child: SingleChildScrollView(
@@ -182,7 +207,7 @@ class _GamingSessionDetailScreenState
                     ),
 
                     InfoRow(
-                      label: 'Продолжительность партий',
+                      label: 'Продолжительность партии',
                       value:
                           getDuration(
                                 gamingSession.startedAt,
@@ -195,6 +220,12 @@ class _GamingSessionDetailScreenState
                       InfoRow(
                         label: 'Общая продолжительность партии',
                         value: totalDuration,
+                      ),
+
+                    if (totalDurationAll != null)
+                      InfoRow(
+                        label: 'Общая продолжительность',
+                        value: totalDurationAll,
                       ),
 
                     InfoRow(
