@@ -1,6 +1,7 @@
 import 'package:bg_tools/core/app_data.dart';
 import 'package:bg_tools/core/consts/export.dart';
 import 'package:bg_tools/core/custom_exceptions.dart';
+import 'package:bg_tools/core/utils/get_duration.dart';
 import 'package:bg_tools/features/session_runner/categories.dart';
 import 'package:bg_tools/features/session_runner/scenarios/structures.dart';
 import 'package:bg_tools/features/session_runner/screens/export.dart';
@@ -131,6 +132,15 @@ final sessionStartStopStep = ScenarioStep(
     if (data['finishedAt'] == null) {
       throw StepWizardException('Остановите сессию');
     }
+
+    final Duration duration =
+        getDuration(
+              DateTime.parse(data['startedAt']),
+              DateTime.parse(data['finishedAt']),
+              convertToStr: false,
+            )
+            as Duration;
+    data['duration'] = duration.inSeconds;
   },
 );
 
@@ -224,6 +234,15 @@ final sessionStopStep = ScenarioStep(
     if (data['finishedAt'] == null) {
       throw StepWizardException('Остановите сессию');
     }
+
+    final Duration duration =
+        getDuration(
+              DateTime.parse(data['startedAt']),
+              DateTime.parse(data['finishedAt']),
+              convertToStr: false,
+            )
+            as Duration;
+    data['duration'] = duration.inSeconds;
   },
 );
 

@@ -38,6 +38,7 @@ class _FinalScreenState extends ConsumerState<FinalScreen> {
         gameId: Value(widget.data['gameId']),
         startedAt: Value(DateTime.parse(widget.data['startedAt'])),
         finishedAt: Value(DateTime.parse(widget.data['finishedAt'])),
+        duration: Value(widget.data['duration']),
         isFinished: Value(_isFinished),
         comment: Value(_commentController.text),
         gameType: Value(widget.data['type']),

@@ -30,6 +30,30 @@ class MyApp extends StatelessWidget {
       ],
       locale: const Locale('ru', 'RU'),
       theme: ThemeData(
+        disabledColor: Colors.grey.shade400,
+        checkboxTheme: CheckboxThemeData(
+          fillColor: WidgetStateProperty.resolveWith<Color?>((
+            Set<WidgetState> states,
+          ) {
+            // 1. Состояние: Заблокирован (независимо от выбора)
+            if (states.contains(WidgetState.disabled)) {
+              // Если он еще и выбран
+              if (states.contains(WidgetState.selected)) {
+                return bronzeColor;
+              }
+              // Если просто заблокирован и не выбран
+              return Colors.grey.shade400;
+            }
+
+            // 2. Состояние: Активен и выбран
+            if (states.contains(WidgetState.selected)) {
+              return secondColor;
+            }
+
+            // 3. Состояние по умолчанию (активен, не выбран)
+            return null;
+          }),
+        ),
         appBarTheme: const AppBarTheme(
           backgroundColor: secondColor, // Глобальный цвет для всех AppBar
           foregroundColor: textColor, // Цвет текста и иконок по умолчанию

@@ -472,9 +472,9 @@ class AllDataMover extends BaseMover {
                 finishedAt: Value(
                   DateTime.parse(gamingSessionJson['finishedAt']),
                 ),
-                duration: Value(gamingSessionJson['duration'] ?? 30),
+                duration: Value(gamingSessionJson['duration']),
                 isFinished: Value(gamingSessionJson['isFinished']),
-                isRoot: Value(gamingSessionJson['isRoot'] ?? false),
+                isRoot: Value(gamingSessionJson['isRoot']),
                 comment: Value(gamingSessionJson['comment']),
                 gameType: Value(gamingSessionJson['gameType']),
                 data: Value(gamingSessionJson['data']),

@@ -42,7 +42,7 @@ class _GamingSessionFormScreenState
   Set<int> _selectedExpansionIds = {};
   DateTime _startedAt = DateTime.now();
   bool _isFinished = true;
-  bool _isRoot = true;
+  bool _isRoot = false;
   DateTime _finishedAt = DateTime.now();
   Duration _duration = Duration.zero;
   List<Gamer> _allGamers = [];
@@ -131,6 +131,7 @@ class _GamingSessionFormScreenState
     return await sessionsDao.getByGame(
       _selectedGame!.id,
       _selectedGameType!.id,
+      excludeId: widget.gamingSessionId,
     );
   }
 
@@ -205,6 +206,17 @@ class _GamingSessionFormScreenState
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Укажите тип игры')));
+      return;
+    }
+
+    if (_selectedGamingSession != null && _isRoot) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Нельзя одновременно выбрать первую сессию серии и пометить сессию, как первую в цепочке',
+          ),
+        ),
+      );
       return;
     }
 
@@ -306,14 +318,19 @@ class _GamingSessionFormScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Tooltip(
-          message: widget.gamingSessionId == null
-              ? 'Форма добавления\nсессии игры'
-              : 'Форма редактирования\nсессии игры',
-          child: Icon(
-            sessionsIcon,
-            color: widget.gamingSessionId == null ? bronzeColor : blueColor,
-          ),
+        title: Row(
+          children: [
+            HomeBtn(context: context),
+            Tooltip(
+              message: widget.gamingSessionId == null
+                  ? 'Форма добавления\nсессии игры'
+                  : 'Форма редактирования\nсессии игры',
+              child: Icon(
+                sessionsIcon,
+                color: widget.gamingSessionId == null ? bronzeColor : blueColor,
+              ),
+            ),
+          ],
         ),
         actions: [
           IconButton(
@@ -550,14 +567,16 @@ class _GamingSessionFormScreenState
                         controlAffinity: ListTileControlAffinity.leading,
                       ),
 
-                      CheckboxListTile(
-                        title: Text('Является первой партией в цепочке?'),
-                        value: _isRoot,
-                        onChanged: (value) {
-                          setState(() => _isRoot = value!);
-                        },
-                        controlAffinity: ListTileControlAffinity.leading,
-                      ),
+                      if (widget.gamingSessionId != null)
+                        CheckboxListTile(
+                          title: Text('Является первой партией в цепочке?'),
+                          value: _isRoot,
+                          enabled: _selectedGamingSession == null,
+                          onChanged: (value) {
+                            setState(() => _isRoot = value!);
+                          },
+                          controlAffinity: ListTileControlAffinity.leading,
+                        ),
 
                       TextFormField(
                         controller: _commentController,

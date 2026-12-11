@@ -26,13 +26,15 @@ class GamingSessionDao extends DatabaseAccessor<AppDatabase>
     Set<int> expansionIds,
   ) async {
     GamingSession? rootGamingSession;
-    if (gamingSession.isFinished.value &&
-        gamingSession.rootSessionId.value != null) {
+    if (gamingSession.isFinished.value) {
       final int? rootSessionId = gamingSession.rootSessionId.value;
       if (rootSessionId != null) {
         final GamingSession? rootSession = await getSingle(rootSessionId);
         if (!rootSession!.isFinished) {
-          gamingSession = gamingSession.copyWith(rootSessionId: Value(null));
+          gamingSession = gamingSession.copyWith(
+            rootSessionId: Value(rootSession.rootSessionId),
+            isRoot: Value(rootSession.isRoot),
+          );
           rootGamingSession = rootSession;
         }
       }
@@ -70,6 +72,7 @@ class GamingSessionDao extends DatabaseAccessor<AppDatabase>
 
       final List<GamingSession> unfinishedSessions = await getBySession(
         rootGamingSession.id,
+        isRoot: rootGamingSession.isRoot,
       );
       if (unfinishedSessions.isNotEmpty) {
         final List<int> unfinishedSessionsList = unfinishedSessions
@@ -80,7 +83,10 @@ class GamingSessionDao extends DatabaseAccessor<AppDatabase>
         await (update(
           gamingSessions,
         )..where((gs) => gs.id.isIn(unfinishedSessionsList))).write(
-          GamingSessionsCompanion(rootSessionId: Value(newGamingSession!.id)),
+          GamingSessionsCompanion(
+            rootSessionId: Value(newGamingSession!.id),
+            isRoot: Value(newGamingSession.isRoot),
+          ),
         );
       }
     }
@@ -128,6 +134,18 @@ class GamingSessionDao extends DatabaseAccessor<AppDatabase>
         ),
       );
     }
+
+    final GamingSession? updatedGamingSession = await getSingle(
+      gamingSessionId,
+    );
+    await (update(gamingSessions)..where(
+          (gs) =>
+              gs.rootSessionId.equals(updatedGamingSession!.id) &
+              gs.isFinished.isValue(false),
+        ))
+        .write(
+          GamingSessionsCompanion(isRoot: Value(updatedGamingSession!.isRoot)),
+        );
 
     return updateResult > 0;
   }
@@ -450,6 +468,7 @@ class GamingSessionDao extends DatabaseAccessor<AppDatabase>
     final selectedExpansionIds = expansions.map((g) => g.id).toSet();
     final List<GamingSession> sessionParts = await getBySession(
       gamingSessionId,
+      isRoot: gamingSession.isRoot,
     );
     final List<GamingSession> linkedSessions = await getBySession(
       gamingSessionId,
@@ -474,36 +493,55 @@ class GamingSessionDao extends DatabaseAccessor<AppDatabase>
   }
 
   // Все корневые сессии по игре
-  Future<List<GamingSession>> getByGame(int gameId, int gameTypeId) async {
-    final sessions =
-        await (select(gamingSessions)
-              ..where(
-                (gs) =>
-                    gs.gameId.equals(gameId) &
-                    gs.gameType.equals(gameTypeId) &
-                    gs.rootSessionId.isNull(),
-              )
-              ..orderBy([
-                (gs) => OrderingTerm(
-                  expression: gs.startedAt,
-                  mode: OrderingMode.desc,
-                ),
-              ]))
-            .get();
+  Future<List<GamingSession>> getByGame(
+    int gameId,
+    int gameTypeId, {
+    int? excludeId,
+  }) async {
+    final root = alias(gamingSessions, 'root');
 
-    return sessions.toList();
+    final query = select(gamingSessions).join([
+      leftOuterJoin(root, root.id.equalsExp(gamingSessions.rootSessionId)),
+    ]);
+
+    query.where(
+      gamingSessions.gameId.equals(gameId) &
+          gamingSessions.gameType.equals(gameTypeId) &
+          ((gamingSessions.isRoot.isValue(true) &
+                  gamingSessions.rootSessionId.isNull()) |
+              (gamingSessions.isFinished.isValue(false) &
+                  (gamingSessions.rootSessionId.isNull() |
+                      root.isRoot.isValue(true)))),
+    );
+
+    if (excludeId != null) {
+      query.where(gamingSessions.id.isNotValue(excludeId));
+    }
+
+    query.orderBy([
+      OrderingTerm(
+        expression: gamingSessions.startedAt,
+        mode: OrderingMode.desc,
+      ),
+    ]);
+
+    final rows = await query.get();
+
+    return rows.map((row) => row.readTable(gamingSessions)).toList();
   }
 
   // Все дочерние сессии
   Future<List<GamingSession>> getBySession(
     int gamingSessionId, {
     bool isFinished = false,
+    bool isRoot = false,
   }) async {
     final sessions =
         await (select(gamingSessions)..where(
               (gs) =>
                   gs.rootSessionId.equals(gamingSessionId) &
-                  gs.isFinished.equals(isFinished),
+                  gs.isFinished.equals(isFinished) &
+                  gs.isRoot.equals(isRoot),
             ))
             .get();
 

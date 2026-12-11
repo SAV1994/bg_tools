@@ -50,6 +50,9 @@ const Map<String, dynamic> sessionInitialData = {
 
   'startedAt': null,
   'finishedAt': null,
+  'duration': null,
+  'pausedAt': null,
+  'pauseDuration': null,
 
   'gamers': [],
 

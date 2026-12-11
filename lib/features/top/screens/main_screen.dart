@@ -50,7 +50,12 @@ class _TopMainScreenState extends ConsumerState<TopMainScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   MenuButton(
-                    onPressed: () => {context.pushNamed('top-common')},
+                    onPressed: () {
+                      ref
+                          .read(ratingsPaginatedProvider.notifier)
+                          .setTopType(TopTypeEnum.common);
+                      context.pushNamed('top-common');
+                    },
                     label: 'Общий',
                     icon: gamesIcon,
                   ),
