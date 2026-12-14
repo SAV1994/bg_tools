@@ -4,8 +4,13 @@ import 'package:bg_tools/core/database/app_database.dart';
 class GamingSessionData {
   final GamingSession gamingSession;
   final Game game;
+  final int totalDuration;
 
-  GamingSessionData({required this.gamingSession, required this.game});
+  GamingSessionData({
+    required this.gamingSession,
+    required this.game,
+    required this.totalDuration,
+  });
 }
 
 // Класс для хранения игорока игровой сессии

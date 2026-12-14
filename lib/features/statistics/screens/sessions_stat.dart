@@ -1,4 +1,3 @@
-import 'package:bg_tools/core/widgets/export.dart';
 import 'package:flutter/material.dart';
 
 import 'package:fl_chart/fl_chart.dart';
@@ -8,7 +7,7 @@ import 'package:bg_tools/core/consts/export.dart';
 import 'package:bg_tools/core/dataclasses/export.dart';
 import 'package:bg_tools/core/providers/database_providers.dart';
 import 'package:bg_tools/core/utils/export.dart';
-import 'package:bg_tools/core/widgets/loading_screen.dart';
+import 'package:bg_tools/core/widgets/export.dart';
 import 'package:bg_tools/features/statistics/screens/statistics_mixin.dart';
 
 class SessionsStatisticsScreen extends ConsumerStatefulWidget {
@@ -44,9 +43,7 @@ class _SessionsStatisticsScreenState
 
     Map<int, dynamic> gamesStat = {};
     for (final GamingSessionData sessionData in gamingSessions) {
-      int time = sessionData.gamingSession.finishedAt
-          .difference(sessionData.gamingSession.startedAt)
-          .inMinutes;
+      int time = sessionData.totalDuration;
 
       _totalSesions += 1;
       _totalTimes += time;
@@ -299,7 +296,7 @@ class _SessionsStatisticsScreenState
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: Text(
-                                      'Всего: ${formatMinutes(_totalTimes)}',
+                                      'Всего: ${formatSeconds(_totalTimes)}',
                                       style: TextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w500,
@@ -323,7 +320,7 @@ class _SessionsStatisticsScreenState
                                       return PieChartSectionData(
                                         value: data['sessionsTimes'].toDouble(),
                                         title: isTouched
-                                            ? ' ${formatMinutes(data['sessionsTimes'])}\u00A0'
+                                            ? ' ${formatSeconds(data['sessionsTimes'])}\u00A0'
                                             : '',
                                         color: _colors[index % _colors.length],
                                         radius: isTouched ? 120 : 100,
@@ -421,7 +418,7 @@ class _SessionsStatisticsScreenState
                                     Expanded(
                                       child: Text(
                                         '${data['name']} $diceEmoji ${data['sessionsCount']} '
-                                        '$timerEmoji ${formatMinutes(data['sessionsTimes'])}',
+                                        '$timerEmoji ${formatSeconds(data['sessionsTimes'])}',
                                         style: TextStyle(
                                           fontSize: 11,
                                           fontWeight: isActive

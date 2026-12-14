@@ -77,24 +77,9 @@ class _GamingSessionDetailScreenState
     String? totalDuration;
     if (data.sessionParts.isNotEmpty) {
       List<Duration> durationList = data.sessionParts
-          .map(
-            (session) =>
-                getDuration(
-                      session.startedAt,
-                      session.finishedAt,
-                      convertToStr: false,
-                    )
-                    as Duration,
-          )
+          .map((session) => Duration(seconds: session.duration))
           .toList();
-      durationList.add(
-        getDuration(
-              gamingSession.startedAt,
-              gamingSession.finishedAt,
-              convertToStr: false,
-            )
-            as Duration,
-      );
+      durationList.add(Duration(seconds: gamingSession.duration));
 
       totalDuration = getTotaDuration(durationList) as String;
     }
@@ -102,24 +87,9 @@ class _GamingSessionDetailScreenState
     String? totalDurationAll;
     if (data.linkedSessions.isNotEmpty) {
       List<Duration> durationList = data.linkedSessions
-          .map(
-            (session) =>
-                getDuration(
-                      session.startedAt,
-                      session.finishedAt,
-                      convertToStr: false,
-                    )
-                    as Duration,
-          )
+          .map((session) => Duration(seconds: session.duration))
           .toList();
-      durationList.add(
-        getDuration(
-              gamingSession.startedAt,
-              gamingSession.finishedAt,
-              convertToStr: false,
-            )
-            as Duration,
-      );
+      durationList.add(Duration(seconds: gamingSession.duration));
 
       totalDurationAll = getTotaDuration(durationList) as String;
     }
@@ -208,12 +178,7 @@ class _GamingSessionDetailScreenState
 
                     InfoRow(
                       label: 'Продолжительность партии',
-                      value:
-                          getDuration(
-                                gamingSession.startedAt,
-                                gamingSession.finishedAt,
-                              )
-                              as String,
+                      value: formatSeconds(gamingSession.duration),
                     ),
 
                     if (totalDuration != null)
@@ -256,12 +221,7 @@ class _GamingSessionDetailScreenState
                 title: 'Корневая сессия',
                 items: [data.rootSession],
                 getItemTitle: (gamingSession) {
-                  final String duration =
-                      getDuration(
-                            gamingSession.startedAt,
-                            gamingSession.finishedAt,
-                          )
-                          as String;
+                  final String duration = formatSeconds(gamingSession.duration);
                   return '${DateFormats.formatDateTime(gamingSession.startedAt)} ($duration)';
                 },
                 onTap: (gamingSessionId) => context.pushNamed(
@@ -277,12 +237,7 @@ class _GamingSessionDetailScreenState
                 title: 'Составляющие сессии',
                 items: data.sessionParts,
                 getItemTitle: (gamingSession) {
-                  final String duration =
-                      getDuration(
-                            gamingSession.startedAt,
-                            gamingSession.finishedAt,
-                          )
-                          as String;
+                  final String duration = formatSeconds(gamingSession.duration);
                   return '${DateFormats.formatDateTime(gamingSession.startedAt)} ($duration)';
                 },
                 onTap: (gamingSessionId) => context.pushNamed(
@@ -298,12 +253,7 @@ class _GamingSessionDetailScreenState
                 title: 'Связанные сессии',
                 items: data.linkedSessions,
                 getItemTitle: (gamingSession) {
-                  final String duration =
-                      getDuration(
-                            gamingSession.startedAt,
-                            gamingSession.finishedAt,
-                          )
-                          as String;
+                  final String duration = formatSeconds(gamingSession.duration);
                   return '${DateFormats.formatDateTime(gamingSession.startedAt)} ($duration)';
                 },
                 onTap: (gamingSessionId) => context.pushNamed(

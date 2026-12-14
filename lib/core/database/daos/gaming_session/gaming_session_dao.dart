@@ -26,11 +26,17 @@ class GamingSessionDao extends DatabaseAccessor<AppDatabase>
     Set<int> expansionIds,
   ) async {
     GamingSession? rootGamingSession;
-    if (gamingSession.isFinished.value) {
-      final int? rootSessionId = gamingSession.rootSessionId.value;
-      if (rootSessionId != null) {
-        final GamingSession? rootSession = await getSingle(rootSessionId);
-        if (!rootSession!.isFinished) {
+    final int? rootSessionId = gamingSession.rootSessionId.value;
+    if (rootSessionId != null) {
+      final GamingSession? rootSession = await getSingle(rootSessionId);
+      if (!rootSession!.isFinished) {
+        gamingSession = gamingSession.copyWith(
+          isRoot: Value(rootSession.isRoot),
+        );
+      }
+
+      if (gamingSession.isFinished.value) {
+        if (!rootSession.isFinished) {
           gamingSession = gamingSession.copyWith(
             rootSessionId: Value(rootSession.rootSessionId),
             isRoot: Value(rootSession.isRoot),
@@ -69,26 +75,27 @@ class GamingSessionDao extends DatabaseAccessor<AppDatabase>
 
     if (rootGamingSession != null) {
       final GamingSession? newGamingSession = await getSingle(gamingSessionId);
+      final List<int> unfinishedSessionsList = [];
+      unfinishedSessionsList.add(rootGamingSession.id);
 
       final List<GamingSession> unfinishedSessions = await getBySession(
         rootGamingSession.id,
         isRoot: rootGamingSession.isRoot,
       );
       if (unfinishedSessions.isNotEmpty) {
-        final List<int> unfinishedSessionsList = unfinishedSessions
-            .map((gs) => gs.id)
-            .toList();
-        unfinishedSessionsList.add(rootGamingSession.id);
-
-        await (update(
-          gamingSessions,
-        )..where((gs) => gs.id.isIn(unfinishedSessionsList))).write(
-          GamingSessionsCompanion(
-            rootSessionId: Value(newGamingSession!.id),
-            isRoot: Value(newGamingSession.isRoot),
-          ),
+        unfinishedSessionsList.addAll(
+          unfinishedSessions.map((gs) => gs.id).toList(),
         );
       }
+
+      await (update(
+        gamingSessions,
+      )..where((gs) => gs.id.isIn(unfinishedSessionsList))).write(
+        GamingSessionsCompanion(
+          rootSessionId: Value(newGamingSession!.id),
+          isRoot: Value(newGamingSession.isRoot),
+        ),
+      );
     }
 
     return gamingSessionId;
@@ -192,12 +199,15 @@ class GamingSessionDao extends DatabaseAccessor<AppDatabase>
     ]);
 
     final rows = await joinedQuery.get();
-    return rows.map((row) {
-      final Game game = row.readTable(games);
-      final GamingSession gamingSession = row.readTable(gamingSessions);
+    final List<GamingSessionData> gamingSessionsData = [];
+    for (final row in rows) {
+      final GamingSessionData gamingSessionData = await _getGamingSessionData(
+        row,
+      );
+      gamingSessionsData.add(gamingSessionData);
+    }
 
-      return GamingSessionData(gamingSession: gamingSession, game: game);
-    }).toList();
+    return gamingSessionsData;
   }
 
   // Игровые сессии (полная информация)
@@ -278,12 +288,15 @@ class GamingSessionDao extends DatabaseAccessor<AppDatabase>
     ]);
 
     final rows = await joinedQuery.get();
-    return rows.map((row) {
-      final Game game = row.readTable(games);
-      final GamingSession gamingSession = row.readTable(gamingSessions);
+    final List<GamingSessionData> gamingSessionsData = [];
+    for (final row in rows) {
+      final GamingSessionData gamingSessionData = await _getGamingSessionData(
+        row,
+      );
+      gamingSessionsData.add(gamingSessionData);
+    }
 
-      return GamingSessionData(gamingSession: gamingSession, game: game);
-    }).toList();
+    return gamingSessionsData;
   }
 
   // Игровые сессии с пагинацией
@@ -314,12 +327,15 @@ class GamingSessionDao extends DatabaseAccessor<AppDatabase>
     ]);
 
     final rows = await joinedQuery.get();
-    return rows.map((row) {
-      final Game game = row.readTable(games);
-      final GamingSession gamingSession = row.readTable(gamingSessions);
+    final List<GamingSessionData> gamingSessionsData = [];
+    for (final row in rows) {
+      final GamingSessionData gamingSessionData = await _getGamingSessionData(
+        row,
+      );
+      gamingSessionsData.add(gamingSessionData);
+    }
 
-      return GamingSessionData(gamingSession: gamingSession, game: game);
-    }).toList();
+    return gamingSessionsData;
   }
 
   // Общее число игровых сессий, соответствующих условию
@@ -413,12 +429,11 @@ class GamingSessionDao extends DatabaseAccessor<AppDatabase>
     ]);
 
     final rows = await joinedQuery.get();
-    return rows.map((row) {
-      final Game game = row.readTable(games);
-      final GamingSession gamingSession = row.readTable(gamingSessions);
-
-      return GamingSessionData(gamingSession: gamingSession, game: game);
-    }).first;
+    final List<GamingSessionData> gamingSessionsData = [];
+    final GamingSessionData gamingSessionData = await _getGamingSessionData(
+      rows.first,
+    );
+    return gamingSessionData;
   }
 
   // Игровая сессия со всеми игроками
@@ -511,7 +526,9 @@ class GamingSessionDao extends DatabaseAccessor<AppDatabase>
                   gamingSessions.rootSessionId.isNull()) |
               (gamingSessions.isFinished.isValue(false) &
                   (gamingSessions.rootSessionId.isNull() |
-                      root.isRoot.isValue(true)))),
+                      gamingSessions.isRoot.isValue(false) &
+                          root.isRoot.isValue(true) &
+                          root.isFinished.isValue(true)))),
     );
 
     if (excludeId != null) {
@@ -546,6 +563,26 @@ class GamingSessionDao extends DatabaseAccessor<AppDatabase>
             .get();
 
     return sessions.toList();
+  }
+
+  Future<GamingSessionData> _getGamingSessionData(TypedResult row) async {
+    final Game game = row.readTable(games);
+    final GamingSession gamingSession = row.readTable(gamingSessions);
+
+    final durationQ = gamingSessions.duration.sum();
+    final query = selectOnly(gamingSessions)
+      ..addColumns([durationQ])
+      ..where(gamingSessions.rootSessionId.equals(gamingSession.id));
+
+    final sumRow = await query.getSingle();
+    int duration = sumRow.read(durationQ) ?? 0;
+    duration += gamingSession.duration;
+
+    return GamingSessionData(
+      gamingSession: gamingSession,
+      game: game,
+      totalDuration: duration,
+    );
   }
 
   SimpleSelectStatement<$GamingSessionsTable, GamingSession> _getBaseQuery({

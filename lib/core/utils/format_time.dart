@@ -8,7 +8,7 @@ String formatMinutes(int totalMinutes) {
   }
 }
 
-String formatDuration(int totalSeconds) {
+String formatSeconds(int totalSeconds) {
   final duration = Duration(seconds: totalSeconds);
   final hours = duration.inHours;
   final minutes = duration.inMinutes.remainder(60);

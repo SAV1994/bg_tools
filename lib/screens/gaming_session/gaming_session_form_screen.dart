@@ -209,7 +209,23 @@ class _GamingSessionFormScreenState
       return;
     }
 
-    if (_selectedGamingSession != null && _isRoot) {
+    if (_startedAt.isAfter(_finishedAt)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Время конца партии не может быть больше времени её начала',
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (_selectedGamingSession != null &&
+        _isRoot &&
+        (widget.gamingSessionId == null ||
+            gamingSessionData!.gamingSession.rootSessionId !=
+                _selectedGamingSession!.id ||
+            gamingSessionData!.gamingSession.isRoot != _isRoot)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -519,7 +535,7 @@ class _GamingSessionFormScreenState
                         children: [
                           Expanded(
                             child: Text(
-                              'Продолжительность партии:\n${formatDuration(_duration.inSeconds)}',
+                              'Продолжительность партии:\n${formatSeconds(_duration.inSeconds)}',
                               style: TextStyle(fontSize: 16),
                             ),
                           ),
@@ -530,7 +546,7 @@ class _GamingSessionFormScreenState
                               onTap: () {
                                 showDurationPicker(
                                   context: context,
-                                  durationPickerMode: DurationPickerMode.hms,
+                                  durationPickerMode: DurationPickerMode.hm,
                                   initialDuration: _duration,
                                 ).then((Duration? result) {
                                   if (result != null) {

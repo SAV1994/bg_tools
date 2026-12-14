@@ -21,12 +21,13 @@ Object getDuration(
 String convertDurationToStr(Duration duration) {
   final hours = duration.inHours;
   final minutes = duration.inMinutes.remainder(60);
+  final seconds = duration.inSeconds.remainder(60);
 
   if (hours == 0) {
     return '$minutes мин.';
   }
 
-  return '$hours ч. $minutes мин.';
+  return '$hoursч. $minutesм. $secondsс.';
 }
 
 Object getTotaDuration(

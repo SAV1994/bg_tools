@@ -18,7 +18,7 @@ mixin StatisticsMixin<T extends StatefulWidget> on State<T> {
   Future<void> load() async {
     final DateTime now = DateTime.now();
     periodStart = DateTime(now.year, now.month - 1, now.day);
-    periodEnd = DateTime(now.year, now.month, now.day);
+    periodEnd = DateTime(now.year, now.month, now.day + 1);
 
     await loadData();
   }
