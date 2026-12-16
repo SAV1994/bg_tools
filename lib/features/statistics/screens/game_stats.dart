@@ -113,9 +113,7 @@ class _GameStatsScreenState extends ConsumerState<GameStatsScreen>
       for (final GamingSessionFullData sessionData in gamingSessions) {
         _gameStat['sessionCount'] += 1;
         _gameStat['timeList'].add((
-          sessionData.gamingSession.finishedAt
-              .difference(sessionData.gamingSession.startedAt)
-              .inMinutes,
+          sessionData.totalDuration,
           sessionData.gamingSession.id.toString(),
         ));
         _gameStat['lastSession'] = sessionData.gamingSession;
@@ -1322,15 +1320,15 @@ class _GameStatsScreenState extends ConsumerState<GameStatsScreen>
                           ),
                           InfoRow(
                             label: 'Затрачено времени',
-                            value: formatMinutes(_gameStat['totalTime']),
+                            value: formatSeconds(_gameStat['totalTime']),
                           ),
                           InfoRow(
                             label: 'Ср. время партии',
-                            value: formatMinutes(_gameStat['avgTime']),
+                            value: formatSeconds(_gameStat['avgTime']),
                           ),
                           InfoRow(
                             label: 'Мин. времени',
-                            value: formatMinutes(_gameStat['minTime'].$1),
+                            value: formatSeconds(_gameStat['minTime'].$1),
                             valueColor: greenColor,
                             onTap: () => context.pushNamed(
                               'gaming-sessions-detail',
@@ -1341,7 +1339,7 @@ class _GameStatsScreenState extends ConsumerState<GameStatsScreen>
                           ),
                           InfoRow(
                             label: 'Макс. времени',
-                            value: formatMinutes(_gameStat['maxTime'].$1),
+                            value: formatSeconds(_gameStat['maxTime'].$1),
                             valueColor: greenColor,
                             onTap: () => context.pushNamed(
                               'gaming-sessions-detail',
@@ -1350,36 +1348,39 @@ class _GameStatsScreenState extends ConsumerState<GameStatsScreen>
                               },
                             ),
                           ),
-                          InfoRow(
-                            label: 'Среднее количество ПО',
-                            value: _gameStat['avgWP'],
-                          ),
-                          InfoRow(
-                            label: 'Макс. количество ПО',
-                            value:
-                                '${_gameStat['maxWP']['score']} (${_gameStat['maxWP']['player']})',
-                            valueColor: greenColor,
-                            onTap: () => context.pushNamed(
-                              'gaming-sessions-detail',
-                              pathParameters: {
-                                'gamingSessionId':
-                                    _gameStat['maxWP']['sessionId'],
-                              },
+                          if (_gameStat['avgWP'] != null)
+                            InfoRow(
+                              label: 'Среднее количество ПО',
+                              value: _gameStat['avgWP'],
                             ),
-                          ),
-                          InfoRow(
-                            label: 'Мин. количество ПО',
-                            value:
-                                '${_gameStat['minWP']['score']} (${_gameStat['minWP']['player']})',
-                            valueColor: greenColor,
-                            onTap: () => context.pushNamed(
-                              'gaming-sessions-detail',
-                              pathParameters: {
-                                'gamingSessionId':
-                                    _gameStat['minWP']['sessionId'],
-                              },
+                          if (_gameStat['maxWP']['score'] != null)
+                            InfoRow(
+                              label: 'Макс. количество ПО',
+                              value:
+                                  '${_gameStat['maxWP']['score']} (${_gameStat['maxWP']['player']})',
+                              valueColor: greenColor,
+                              onTap: () => context.pushNamed(
+                                'gaming-sessions-detail',
+                                pathParameters: {
+                                  'gamingSessionId':
+                                      _gameStat['maxWP']['sessionId'],
+                                },
+                              ),
                             ),
-                          ),
+                          if (_gameStat['minWP']['score'] != null)
+                            InfoRow(
+                              label: 'Мин. количество ПО',
+                              value:
+                                  '${_gameStat['minWP']['score']} (${_gameStat['minWP']['player']})',
+                              valueColor: greenColor,
+                              onTap: () => context.pushNamed(
+                                'gaming-sessions-detail',
+                                pathParameters: {
+                                  'gamingSessionId':
+                                      _gameStat['minWP']['sessionId'],
+                                },
+                              ),
+                            ),
                         ],
                       ),
                     ),

@@ -74,16 +74,6 @@ class _GamingSessionDetailScreenState
     final Game game = data.game;
     final List<GamingSessionGamerData?> players = data.gamers;
 
-    String? totalDuration;
-    if (data.sessionParts.isNotEmpty) {
-      List<Duration> durationList = data.sessionParts
-          .map((session) => Duration(seconds: session.duration))
-          .toList();
-      durationList.add(Duration(seconds: gamingSession.duration));
-
-      totalDuration = getTotaDuration(durationList) as String;
-    }
-
     String? totalDurationAll;
     if (data.linkedSessions.isNotEmpty) {
       List<Duration> durationList = data.linkedSessions
@@ -181,11 +171,10 @@ class _GamingSessionDetailScreenState
                       value: formatSeconds(gamingSession.duration),
                     ),
 
-                    if (totalDuration != null)
-                      InfoRow(
-                        label: 'Общая продолжительность партии',
-                        value: totalDuration,
-                      ),
+                    InfoRow(
+                      label: 'Общая продолжительность партии',
+                      value: formatSeconds(data.totalDuration),
+                    ),
 
                     if (totalDurationAll != null)
                       InfoRow(

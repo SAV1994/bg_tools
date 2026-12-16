@@ -42,6 +42,7 @@ class GamingSessionFullData {
   final GamingSession? rootSession;
   final List<GamingSession> sessionParts;
   final List<GamingSession> linkedSessions;
+  final int totalDuration;
 
   GamingSessionFullData({
     required this.gamingSession,
@@ -52,5 +53,6 @@ class GamingSessionFullData {
     this.rootSession,
     required this.sessionParts,
     required this.linkedSessions,
+    required this.totalDuration,
   });
 }

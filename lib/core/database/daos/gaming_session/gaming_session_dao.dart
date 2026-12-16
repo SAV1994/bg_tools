@@ -260,7 +260,8 @@ class GamingSessionDao extends DatabaseAccessor<AppDatabase>
       }
     }
 
-    return sessionsData.entries.map((entry) {
+    final List<GamingSessionFullData> sessionsFullData = [];
+    for (final entry in sessionsData.entries) {
       entry.value['gamers'].sort((a, b) {
         final placeA = a.place as int? ?? pseudoInfNum;
         final placeB = b.place as int? ?? pseudoInfNum;
@@ -268,16 +269,24 @@ class GamingSessionDao extends DatabaseAccessor<AppDatabase>
         return placeA.compareTo(placeB);
       });
 
-      return GamingSessionFullData(
-        gamingSession: entry.value['gamingSession'],
-        game: entry.value['game'],
-        expansions: [],
-        selectedExpansionIds: {},
-        gamers: entry.value['gamers'],
-        sessionParts: [],
-        linkedSessions: [],
+      final GamingSession session = entry.value['gamingSession'];
+      final int duration = await _getDuration(session);
+
+      sessionsFullData.add(
+        GamingSessionFullData(
+          gamingSession: session,
+          game: entry.value['game'],
+          expansions: [],
+          selectedExpansionIds: {},
+          gamers: entry.value['gamers'],
+          sessionParts: [],
+          linkedSessions: [],
+          totalDuration: duration,
+        ),
       );
-    }).toList();
+    }
+
+    return sessionsFullData;
   }
 
   // Игровые сессии
@@ -495,6 +504,8 @@ class GamingSessionDao extends DatabaseAccessor<AppDatabase>
       rootSession = await getSingle(gamingSession.rootSessionId!);
     }
 
+    final int duration = await _getDuration(gamingSession);
+
     return GamingSessionFullData(
       gamingSession: gamingSession,
       game: game!,
@@ -504,6 +515,7 @@ class GamingSessionDao extends DatabaseAccessor<AppDatabase>
       rootSession: rootSession,
       sessionParts: sessionParts,
       linkedSessions: linkedSessions,
+      totalDuration: duration,
     );
   }
 
@@ -569,20 +581,29 @@ class GamingSessionDao extends DatabaseAccessor<AppDatabase>
     final Game game = row.readTable(games);
     final GamingSession gamingSession = row.readTable(gamingSessions);
 
-    final durationQ = gamingSessions.duration.sum();
-    final query = selectOnly(gamingSessions)
-      ..addColumns([durationQ])
-      ..where(gamingSessions.rootSessionId.equals(gamingSession.id));
-
-    final sumRow = await query.getSingle();
-    int duration = sumRow.read(durationQ) ?? 0;
-    duration += gamingSession.duration;
+    final int duration = await _getDuration(gamingSession);
 
     return GamingSessionData(
       gamingSession: gamingSession,
       game: game,
       totalDuration: duration,
     );
+  }
+
+  Future<int> _getDuration(GamingSession gamingSession) async {
+    final durationQ = gamingSessions.duration.sum();
+    final query = selectOnly(gamingSessions)
+      ..addColumns([durationQ])
+      ..where(
+        gamingSessions.rootSessionId.equals(gamingSession.id) &
+            gamingSessions.isFinished.isValue(false),
+      );
+
+    final sumRow = await query.getSingle();
+    int duration = sumRow.read(durationQ) ?? 0;
+    duration += gamingSession.duration;
+
+    return duration;
   }
 
   SimpleSelectStatement<$GamingSessionsTable, GamingSession> _getBaseQuery({

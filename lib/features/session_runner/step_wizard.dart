@@ -145,16 +145,14 @@ class _StepWizardScreenState extends ConsumerState<StepWizardScreen> {
           },
         ),
         actions: [
-          IconButton(
-            icon: Icon(randomIcon),
-            onPressed: () async {
-              await _saveProgress();
-
-              context.pushNamed('randomizer');
-            },
-            tooltip: 'Рандомайзер',
-          ),
-
+          // if (sessionData['startedAt'] != null)
+          //   IconButton(
+          //     icon: sessionData['pausedAt'] != null
+          //         ? Icon(Icons.pause)
+          //         : Icon(Icons.play_arrow_rounded),
+          //     onPressed: () => _openCounter(),
+          //     tooltip: 'Каунтеры',
+          //   ),
           IconButton(
             icon: Icon(countersIcon),
             onPressed: () => _openCounter(),
@@ -169,19 +167,42 @@ class _StepWizardScreenState extends ConsumerState<StepWizardScreen> {
               tooltip: 'Назначение роли/персонажа ',
             ),
 
-          IconButton(
-            icon: Icon(notesIcon),
-            onPressed: () async {
-              await _saveProgress();
+          PopupMenuButton(
+            icon: Icon(Icons.more_vert),
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                child: ListTile(
+                  leading: const Icon(randomIcon, size: 18),
+                  title: const Text('Рандомайзер'),
+                  dense: true,
+                ),
+                onTap: () async {
+                  await _saveProgress();
 
-              final notifier = ref.read(notesPaginatedProvider.notifier);
-              notifier.filterByGame(sessionData['gameId']);
-              context.pushNamed(
-                'notes-list',
-                pathParameters: {'gameId': sessionData['gameId'].toString()},
-              );
-            },
-            tooltip: 'Заметки',
+                  context.pushNamed('randomizer');
+                },
+              ),
+
+              PopupMenuItem(
+                child: ListTile(
+                  leading: const Icon(notesIcon, size: 18),
+                  title: const Text('Заметки'),
+                  dense: true,
+                ),
+                onTap: () async {
+                  await _saveProgress();
+
+                  final notifier = ref.read(notesPaginatedProvider.notifier);
+                  notifier.filterByGame(sessionData['gameId']);
+                  context.pushNamed(
+                    'notes-list',
+                    pathParameters: {
+                      'gameId': sessionData['gameId'].toString(),
+                    },
+                  );
+                },
+              ),
+            ],
           ),
         ],
       ),
