@@ -6,6 +6,7 @@ import 'package:bg_tools/core/utils/export.dart';
 class DateTimeDisplay extends StatelessWidget {
   final DateTime dateTime;
   final DateTime? secondDateTime;
+  final int? pauseDuration;
   final bool showTime;
   final bool showSeconds;
 
@@ -13,6 +14,7 @@ class DateTimeDisplay extends StatelessWidget {
     super.key,
     required this.dateTime,
     this.secondDateTime,
+    this.pauseDuration,
     this.showTime = true,
     this.showSeconds = false,
   });
@@ -26,9 +28,14 @@ class DateTimeDisplay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String? duration;
+    Duration? duration;
     if (secondDateTime != null) {
-      duration = getDuration(dateTime, secondDateTime!) as String;
+      duration =
+          getDuration(dateTime, secondDateTime!, convertToStr: false)
+              as Duration;
+      if (pauseDuration != null) {
+        duration -= Duration(seconds: pauseDuration!);
+      }
     }
 
     return Card(
@@ -140,7 +147,7 @@ class DateTimeDisplay extends StatelessWidget {
                             style: TextStyle(fontSize: 12, color: titleColor),
                           ),
                           Text(
-                            duration,
+                            formatSeconds(duration.inSeconds),
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w500,

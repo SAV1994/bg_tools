@@ -8,11 +8,13 @@ import 'package:bg_tools/core/widgets/pulsing_buttom.dart';
 class SessionStartScreen extends ConsumerStatefulWidget {
   final Map<String, dynamic> data;
   final List<dynamic> counterData;
+  final Function(VoidCallback) rootSetState;
 
   const SessionStartScreen({
     super.key,
     required this.data,
     required this.counterData,
+    required this.rootSetState,
   });
 
   @override
@@ -37,7 +39,7 @@ class _SessionStartScreenState extends ConsumerState<SessionStartScreen> {
                   title: 'Начать',
                   icon: Icons.play_arrow,
                   onPressed: () {
-                    setState(
+                    widget.rootSetState(
                       () => widget.data['startedAt'] = DateTime.now()
                           .toIso8601String(),
                     );

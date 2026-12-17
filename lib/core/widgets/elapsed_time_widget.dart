@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 class ElapsedTimeWidget extends StatefulWidget {
   final DateTime startDateTime;
+  final int pauseDuration;
+  final bool isStoped;
   final TextStyle? textStyle;
   final bool showDays;
   final bool showHours;
@@ -14,6 +16,8 @@ class ElapsedTimeWidget extends StatefulWidget {
   const ElapsedTimeWidget({
     super.key,
     required this.startDateTime,
+    required this.pauseDuration,
+    this.isStoped = false,
     this.textStyle,
     this.showDays = true,
     this.showHours = true,
@@ -27,21 +31,44 @@ class ElapsedTimeWidget extends StatefulWidget {
 }
 
 class _ElapsedTimeWidgetState extends State<ElapsedTimeWidget> {
-  late Timer _timer;
+  Timer? _timer;
   Duration _elapsed = Duration.zero;
 
   @override
   void initState() {
     super.initState();
-    _updateElapsed();
-    _timer = Timer.periodic(const Duration(milliseconds: 100), (timer) {
+
+    _startTimerIfNeeded();
+  }
+
+  @override
+  void didUpdateWidget(covariant ElapsedTimeWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.pauseDuration != widget.pauseDuration ||
+        oldWidget.isStoped != widget.isStoped) {
+      _timer?.cancel();
+      _timer = null;
+
+      _startTimerIfNeeded();
+    }
+  }
+
+  void _startTimerIfNeeded() {
+    if (widget.isStoped) {
       _updateElapsed();
-    });
+    } else {
+      _timer = Timer.periodic(const Duration(milliseconds: 100), (timer) {
+        _updateElapsed();
+      });
+    }
   }
 
   void _updateElapsed() {
     final now = DateTime.now();
-    final elapsed = now.difference(widget.startDateTime);
+    final Duration difference = now.difference(widget.startDateTime);
+    final Duration elapsed = Duration(
+      seconds: difference.inSeconds - widget.pauseDuration,
+    );
 
     if (mounted) setState(() => _elapsed = elapsed);
   }
@@ -52,7 +79,7 @@ class _ElapsedTimeWidgetState extends State<ElapsedTimeWidget> {
 
   @override
   void dispose() {
-    _timer.cancel();
+    _timer?.cancel();
     super.dispose();
   }
 

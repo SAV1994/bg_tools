@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:bg_tools/core/providers/paginated_providers/export.dart';
 import 'package:flutter/material.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +8,8 @@ import 'package:go_router/go_router.dart';
 import 'package:bg_tools/core/app_data.dart';
 import 'package:bg_tools/core/consts/export.dart';
 import 'package:bg_tools/core/providers/data_providers.dart';
+import 'package:bg_tools/core/providers/paginated_providers/export.dart';
+import 'package:bg_tools/core/utils/export.dart';
 import 'package:bg_tools/core/widgets/export.dart';
 import 'package:bg_tools/features/session_runner/scenario_mapping.dart';
 import 'package:bg_tools/features/session_runner/scenarios/structures.dart';
@@ -145,14 +146,43 @@ class _StepWizardScreenState extends ConsumerState<StepWizardScreen> {
           },
         ),
         actions: [
-          // if (sessionData['startedAt'] != null)
-          //   IconButton(
-          //     icon: sessionData['pausedAt'] != null
-          //         ? Icon(Icons.pause)
-          //         : Icon(Icons.play_arrow_rounded),
-          //     onPressed: () => _openCounter(),
-          //     tooltip: 'Каунтеры',
-          //   ),
+          if (sessionData['startedAt'] != null &&
+              sessionData['finishedAt'] == null)
+            IconButton(
+              icon: sessionData['pausedAt'] != null
+                  ? Icon(Icons.pause)
+                  : Icon(Icons.play_arrow_rounded),
+              onPressed: () async {
+                if (sessionData['pausedAt'] != null) {
+                  final Duration duration =
+                      getDuration(
+                            DateTime.now(),
+                            DateTime.parse(sessionData['pausedAt']),
+                            convertToStr: false,
+                          )
+                          as Duration;
+                  setState(() {
+                    increaseEnsureCounter(
+                      sessionData,
+                      'pauseDuration',
+                      duration.inSeconds,
+                    );
+                    sessionData['pausedAt'] = null;
+                  });
+                } else {
+                  setState(
+                    () => sessionData['pausedAt'] = DateTime.now()
+                        .toIso8601String(),
+                  );
+                }
+
+                await _saveProgress();
+              },
+              tooltip: sessionData['pausedAt'] == null
+                  ? 'Приостановить'
+                  : 'Возобновить',
+            ),
+
           IconButton(
             icon: Icon(countersIcon),
             onPressed: () => _openCounter(),
@@ -213,6 +243,16 @@ class _StepWizardScreenState extends ConsumerState<StepWizardScreen> {
             value: (_currentStep + 1) / scenario.steps.length,
           ),
 
+          // Уведомление об остановке таймера
+          if (sessionData['pausedAt'] != null)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.pause, color: goldColor, size: 40),
+                Text('Сессия на паузе', style: TextStyle(fontSize: 25)),
+              ],
+            ),
+
           // Заголовок
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -262,6 +302,7 @@ class _StepWizardScreenState extends ConsumerState<StepWizardScreen> {
             child: _currentScenarioStep.contentBuilder(
               sessionData,
               counterData,
+              setState,
             ),
           ),
         ],

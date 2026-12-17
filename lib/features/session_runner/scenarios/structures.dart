@@ -4,7 +4,11 @@ import 'package:flutter/material.dart';
 class ScenarioStep {
   final String title;
   final String description;
-  final Widget Function(Map<String, dynamic> data, List<dynamic> counterData)
+  final Widget Function(
+    Map<String, dynamic> data,
+    List<dynamic> counterData,
+    Function(VoidCallback) rootSetState,
+  )
   contentBuilder;
   final Function(Map<String, dynamic> data) validator;
 
@@ -52,7 +56,7 @@ const Map<String, dynamic> sessionInitialData = {
   'finishedAt': null,
   'duration': null,
   'pausedAt': null,
-  'pauseDuration': null,
+  'pauseDuration': 0,
 
   'gamers': [],
 

@@ -13,7 +13,7 @@ final rootSessionSelectStep = ScenarioStep(
       'Вы можете выбрать записанную ранее сессию для сохранения связи между '
       'серией игровых сессий. Может быть актуально для игр-компаний или если '
       'Вы были вынуждены прервать партию и хотите её доиграть',
-  contentBuilder: (data, counterData) =>
+  contentBuilder: (data, counterData, rootSetState) =>
       FirstScreen(data: data, counterData: counterData),
   validator: (data) {
     if (data['roundsType'] == RoundsTypeEnum.fix.id &&
@@ -36,7 +36,7 @@ final rootSessionSelectStep = ScenarioStep(
 final numberTeamsStep = ScenarioStep(
   title: 'Количество команд',
   description: 'Укажите количество команд',
-  contentBuilder: (data, counterData) =>
+  contentBuilder: (data, counterData, rootSetState) =>
       NumberTeamsScreen(data: data, counterData: counterData),
   validator: (data) {
     if (data['numberTeams'] == null) {
@@ -48,7 +48,7 @@ final numberTeamsStep = ScenarioStep(
 final teamManagementStep = ScenarioStep(
   title: 'Определение команд',
   description: 'Распределите игроков между командами',
-  contentBuilder: (data, counterData) =>
+  contentBuilder: (data, counterData, rootSetState) =>
       TeamManagementScreen(data: data, counterData: counterData),
   validator: (data) {
     if (data['gamers'].isEmpty) {
@@ -81,7 +81,7 @@ final teamManagementStep = ScenarioStep(
 final gamersSelectStep = ScenarioStep(
   title: 'Игроки',
   description: 'Выбирать игроков лучше в том же порядке, как они сидят',
-  contentBuilder: (data, counterData) =>
+  contentBuilder: (data, counterData, rootSetState) =>
       GamersSelectScreen(data: data, counterData: counterData),
   validator: (data) {
     if (data['gamers'].isEmpty) {
@@ -103,7 +103,7 @@ final gamersSelectStep = ScenarioStep(
 final gamersTurnOrderStep = ScenarioStep(
   title: 'Порядок хода',
   description: 'Определие порядок вручную или воспользуйтесь рандомайзером',
-  contentBuilder: (data, counterData) =>
+  contentBuilder: (data, counterData, rootSetState) =>
       GamersTurnOrderScreen(data: data, counterData: counterData),
   validator: (data) {},
 );
@@ -111,8 +111,11 @@ final gamersTurnOrderStep = ScenarioStep(
 final sessionStartStep = ScenarioStep(
   title: 'Запуск сессии',
   description: 'Установка времени начала сессии',
-  contentBuilder: (data, counterData) =>
-      SessionStartScreen(data: data, counterData: counterData),
+  contentBuilder: (data, counterData, rootSetState) => SessionStartScreen(
+    data: data,
+    counterData: counterData,
+    rootSetState: rootSetState,
+  ),
   validator: (data) {
     if (data['startedAt'] == null) {
       throw StepWizardException('Запустите сессию');
@@ -123,8 +126,11 @@ final sessionStartStep = ScenarioStep(
 final sessionStartStopStep = ScenarioStep(
   title: 'Трекинг сессии',
   description: 'Фиксирование времени сессии',
-  contentBuilder: (data, counterData) =>
-      SessionStartStopScreen(data: data, counterData: counterData),
+  contentBuilder: (data, counterData, rootSetState) => SessionStartStopScreen(
+    data: data,
+    counterData: counterData,
+    rootSetState: rootSetState,
+  ),
   validator: (data) {
     if (data['startedAt'] == null) {
       throw StepWizardException('Запустите сессию');
@@ -140,14 +146,14 @@ final sessionStartStopStep = ScenarioStep(
               convertToStr: false,
             )
             as Duration;
-    data['duration'] = duration.inSeconds;
+    data['duration'] = duration.inSeconds - data['pauseDuration'];
   },
 );
 
 final roundsStep = ScenarioStep(
   title: 'Подсчёт по раундами',
   description: 'Заполните результаты',
-  contentBuilder: (data, counterData) =>
+  contentBuilder: (data, counterData, rootSetState) =>
       ScoreRoundScreen(data: data, counterData: counterData),
   validator: (data) {
     if (data['roundsType'] == RoundsTypeEnum.fix.id) {
@@ -186,7 +192,7 @@ final roundsStep = ScenarioStep(
 final teamRoundsStep = ScenarioStep(
   title: 'Подсчёт по раундами',
   description: 'Заполните результаты',
-  contentBuilder: (data, counterData) =>
+  contentBuilder: (data, counterData, rootSetState) =>
       TeamScoreRoundScreen(data: data, counterData: counterData),
   validator: (data) {
     if (data['roundsType'] == RoundsTypeEnum.fix.id) {
@@ -228,8 +234,11 @@ final teamRoundsStep = ScenarioStep(
 final sessionStopStep = ScenarioStep(
   title: 'Конец сессии',
   description: 'Установка времени конца сессии',
-  contentBuilder: (data, counterData) =>
-      SessionStopScreen(data: data, counterData: counterData),
+  contentBuilder: (data, counterData, rootSetState) => SessionStopScreen(
+    data: data,
+    counterData: counterData,
+    rootSetState: rootSetState,
+  ),
   validator: (data) {
     if (data['finishedAt'] == null) {
       throw StepWizardException('Остановите сессию');
@@ -242,14 +251,14 @@ final sessionStopStep = ScenarioStep(
               convertToStr: false,
             )
             as Duration;
-    data['duration'] = duration.inSeconds;
+    data['duration'] = duration.inSeconds - data['pauseDuration'];
   },
 );
 
 final oneWinnerSelectStep = ScenarioStep(
   title: 'Выбор победителя',
   description: 'Выберите победителя',
-  contentBuilder: (data, counterData) =>
+  contentBuilder: (data, counterData, rootSetState) =>
       OneWinnerSelectScreen(data: data, counterData: counterData),
   validator: (data) {
     final Map<String, dynamic>? winner = data['gamers'].firstWhere(
@@ -265,7 +274,7 @@ final oneWinnerSelectStep = ScenarioStep(
 final teamOneWinnerSelectStep = ScenarioStep(
   title: 'Выбор победителя',
   description: 'Выберите победителя',
-  contentBuilder: (data, counterData) =>
+  contentBuilder: (data, counterData, rootSetState) =>
       TeamOneWinnerSelectScreen(data: data, counterData: counterData),
   validator: (data) {
     bool isSelected = false;
@@ -285,7 +294,7 @@ final teamOneWinnerSelectStep = ScenarioStep(
 final soloResultStep = ScenarioStep(
   title: 'Результаты',
   description: 'Отметьте результаты партии',
-  contentBuilder: (data, counterData) =>
+  contentBuilder: (data, counterData, rootSetState) =>
       SoloResultScreen(data: data, counterData: counterData),
   validator: (data) {},
 );
@@ -293,7 +302,7 @@ final soloResultStep = ScenarioStep(
 final coopResultStep = ScenarioStep(
   title: 'Результаты',
   description: 'Отметьте результаты партии',
-  contentBuilder: (data, counterData) =>
+  contentBuilder: (data, counterData, rootSetState) =>
       CoopResultScreen(data: data, counterData: counterData),
   validator: (data) {},
 );
@@ -301,7 +310,7 @@ final coopResultStep = ScenarioStep(
 final teamResultStep = ScenarioStep(
   title: 'Результаты',
   description: 'Отметьте результаты партии',
-  contentBuilder: (data, counterData) =>
+  contentBuilder: (data, counterData, rootSetState) =>
       TeamResultScreen(data: data, counterData: counterData),
   validator: (data) {
     bool isSelected = false;
@@ -321,7 +330,7 @@ final teamResultStep = ScenarioStep(
 final scoreInputStep = ScenarioStep(
   title: 'Результаты',
   description: 'Отметьте результаты партии',
-  contentBuilder: (data, counterData) =>
+  contentBuilder: (data, counterData, rootSetState) =>
       ScoreInputScreen(data: data, counterData: counterData),
   validator: (data) {
     if (data['teamPointType'] == TeamPointTypeEnum.general.id) {
@@ -344,7 +353,7 @@ final resultStep = ScenarioStep(
   title: 'Результаты',
   description:
       'Итоги партии. Если в игре есть возможность альтернативной победы - определите места.',
-  contentBuilder: (data, counterData) =>
+  contentBuilder: (data, counterData, rootSetState) =>
       ResultScreen(data: data, counterData: counterData),
   validator: (data) {},
 );
@@ -352,7 +361,7 @@ final resultStep = ScenarioStep(
 final secretRoleManagementStep = ScenarioStep(
   title: 'Набор ролей',
   description: 'Выберети роли, которые будут участвовать в партии',
-  contentBuilder: (data, counterData) =>
+  contentBuilder: (data, counterData, rootSetState) =>
       SecretRolesManagementScreen(data: data, counterData: counterData),
   validator: (data) {
     int playersCount = data['gamers'].length;
@@ -385,7 +394,7 @@ final secretRoleManagementStep = ScenarioStep(
 final playerRolesViewStep = ScenarioStep(
   title: 'Ознакомление с ролью',
   description: 'Посмотри и запомни роль, затем передай следующему игроку',
-  contentBuilder: (data, counterData) =>
+  contentBuilder: (data, counterData, rootSetState) =>
       PlayerRolesViewScreen(data: data, counterData: counterData),
   validator: (data) {},
 );
@@ -393,7 +402,7 @@ final playerRolesViewStep = ScenarioStep(
 final secretRolesViewStep = ScenarioStep(
   title: 'Ознакомление ведущим',
   description: 'Ведущий ознакамливается с ролями игроков',
-  contentBuilder: (data, counterData) =>
+  contentBuilder: (data, counterData, rootSetState) =>
       SecretRolesViewScreen(data: data, counterData: counterData),
   validator: (data) {},
 );
@@ -401,7 +410,7 @@ final secretRolesViewStep = ScenarioStep(
 final roleAssignmentStep = ScenarioStep(
   title: 'Распределение ролей',
   description: 'Укажите роли игроков',
-  contentBuilder: (data, counterData) =>
+  contentBuilder: (data, counterData, rootSetState) =>
       RoleAssignmentScreen(data: data, counterData: counterData),
   validator: (data) {
     final int masterId = data['master'] ?? 0;
@@ -428,7 +437,7 @@ final roleAssignmentStep = ScenarioStep(
 final finalStep = ScenarioStep(
   title: 'Комментарий',
   description: 'Можете добавить кооментарий к партии',
-  contentBuilder: (data, counterData) =>
+  contentBuilder: (data, counterData, rootSetState) =>
       FinalScreen(data: data, counterData: counterData),
   validator: (data) {},
 );

@@ -2,16 +2,20 @@ import 'package:flutter/material.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:bg_tools/core/consts/export.dart';
 import 'package:bg_tools/core/widgets/export.dart';
+import 'package:bg_tools/features/session_runner/utils/get_pause_duration.dart';
 
 class SessionStartStopScreen extends ConsumerStatefulWidget {
   final Map<String, dynamic> data;
   final List<dynamic> counterData;
+  final Function(VoidCallback) rootSetState;
 
   const SessionStartStopScreen({
     super.key,
     required this.data,
     required this.counterData,
+    required this.rootSetState,
   });
 
   @override
@@ -30,6 +34,7 @@ class _SessionStopScreenState extends ConsumerState<SessionStartStopScreen> {
               DateTimeDisplay(
                 dateTime: DateTime.parse(widget.data['startedAt']),
                 secondDateTime: DateTime.parse(widget.data['finishedAt']),
+                pauseDuration: getPauseDuration(widget.data),
               ),
 
             if (widget.data['startedAt'] != null &&
@@ -45,32 +50,45 @@ class _SessionStopScreenState extends ConsumerState<SessionStartStopScreen> {
               ),
               ElapsedTimeWidget(
                 startDateTime: DateTime.parse(widget.data['startedAt']),
+                pauseDuration: widget.data['pauseDuration'],
+                isStoped: widget.data['pausedAt'] != null,
               ),
             ],
 
             Expanded(
               flex: 1,
               child: Center(
-                child: (widget.data['startedAt'] != null)
+                child: widget.data['pausedAt'] == null
                     ? PulsingButton(
-                        title: 'Закончить',
-                        icon: Icons.pan_tool,
+                        title: widget.data['startedAt'] == null
+                            ? 'Начать'
+                            : 'Закончить',
+                        icon: widget.data['startedAt'] == null
+                            ? Icons.play_arrow
+                            : Icons.pan_tool,
                         onPressed: () {
-                          setState(
-                            () => widget.data['finishedAt'] = DateTime.now()
-                                .toIso8601String(),
-                          );
+                          if (widget.data['startedAt'] == null) {
+                            widget.rootSetState(
+                              () => widget.data['startedAt'] = DateTime.now()
+                                  .toIso8601String(),
+                            );
+                          } else {
+                            widget.rootSetState(
+                              () => widget.data['finishedAt'] = DateTime.now()
+                                  .toIso8601String(),
+                            );
+                          }
                         },
                       )
-                    : PulsingButton(
-                        title: 'Начать',
-                        icon: Icons.play_arrow,
-                        onPressed: () {
-                          setState(
-                            () => widget.data['startedAt'] = DateTime.now()
-                                .toIso8601String(),
-                          );
-                        },
+                    : Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.pause, color: goldColor, size: 40),
+                          Text(
+                            'Приостановлено',
+                            style: TextStyle(fontSize: 25),
+                          ),
+                        ],
                       ),
               ),
             ),
