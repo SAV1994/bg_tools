@@ -438,7 +438,6 @@ class GamingSessionDao extends DatabaseAccessor<AppDatabase>
     ]);
 
     final rows = await joinedQuery.get();
-    final List<GamingSessionData> gamingSessionsData = [];
     final GamingSessionData gamingSessionData = await _getGamingSessionData(
       rows.first,
     );

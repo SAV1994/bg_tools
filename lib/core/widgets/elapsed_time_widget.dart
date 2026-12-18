@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 class ElapsedTimeWidget extends StatefulWidget {
   final DateTime startDateTime;
   final int pauseDuration;
-  final bool isStoped;
+  final DateTime? onPausedFrom;
   final TextStyle? textStyle;
   final bool showDays;
   final bool showHours;
@@ -17,7 +17,7 @@ class ElapsedTimeWidget extends StatefulWidget {
     super.key,
     required this.startDateTime,
     required this.pauseDuration,
-    this.isStoped = false,
+    this.onPausedFrom,
     this.textStyle,
     this.showDays = true,
     this.showHours = true,
@@ -45,7 +45,7 @@ class _ElapsedTimeWidgetState extends State<ElapsedTimeWidget> {
   void didUpdateWidget(covariant ElapsedTimeWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.pauseDuration != widget.pauseDuration ||
-        oldWidget.isStoped != widget.isStoped) {
+        oldWidget.onPausedFrom != widget.onPausedFrom) {
       _timer?.cancel();
       _timer = null;
 
@@ -54,7 +54,7 @@ class _ElapsedTimeWidgetState extends State<ElapsedTimeWidget> {
   }
 
   void _startTimerIfNeeded() {
-    if (widget.isStoped) {
+    if (widget.onPausedFrom != null) {
       _updateElapsed();
     } else {
       _timer = Timer.periodic(const Duration(milliseconds: 100), (timer) {
@@ -66,9 +66,12 @@ class _ElapsedTimeWidgetState extends State<ElapsedTimeWidget> {
   void _updateElapsed() {
     final now = DateTime.now();
     final Duration difference = now.difference(widget.startDateTime);
-    final Duration elapsed = Duration(
+    Duration elapsed = Duration(
       seconds: difference.inSeconds - widget.pauseDuration,
     );
+    if (widget.onPausedFrom != null) {
+      elapsed -= now.difference(widget.onPausedFrom!);
+    }
 
     if (mounted) setState(() => _elapsed = elapsed);
   }

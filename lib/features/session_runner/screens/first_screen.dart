@@ -68,12 +68,16 @@ class _FirstScreenState extends ConsumerState<FirstScreen> {
     if (gamingSession != null && widget.data['gamers'].isEmpty) {
       final sessionsDao = ref.read(gamingSessionDaoProvider);
 
-      final List<GamingSessionGamerData> gamersData = await sessionsDao
-          .getPlayers(gamingSession.id);
-      for (final GamingSessionGamerData gamerInfo in gamersData) {
+      final GamingSessionFullData? sessionData = await sessionsDao.getFullInfo(
+        gamingSession.id,
+      );
+      for (final GamingSessionGamerData gamerInfo in sessionData!.gamers) {
         final Map<String, dynamic> gamerData = getGamerData(gamerInfo.gamer);
         gamerData['team'] = gamerInfo.team;
         widget.data['gamers'].add(gamerData);
+      }
+      for (final Game expansion in sessionData.expansions) {
+        widget.data['expansionIds'].add(expansion.id);
       }
     }
 

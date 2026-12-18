@@ -51,7 +51,9 @@ class _SessionStopScreenState extends ConsumerState<SessionStartStopScreen> {
               ElapsedTimeWidget(
                 startDateTime: DateTime.parse(widget.data['startedAt']),
                 pauseDuration: widget.data['pauseDuration'],
-                isStoped: widget.data['pausedAt'] != null,
+                onPausedFrom: widget.data['pausedAt'] == null
+                    ? null
+                    : DateTime.parse(widget.data['pausedAt']),
               ),
             ],
 
