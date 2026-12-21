@@ -37,6 +37,9 @@ class _GamesCountingTemplateslistScreenState
       gamesCountingTemplatesPaginatedProvider,
     );
     final notifier = ref.read(gamesCountingTemplatesPaginatedProvider.notifier);
+    if (notifier.searchQuery != null) {
+      _searchController.text = notifier.searchQuery!;
+    }
 
     return PopScope(
       canPop: true,
@@ -72,7 +75,11 @@ class _GamesCountingTemplateslistScreenState
             IconButton(
               icon: Icon(
                 _isSearchOpen ? Icons.close : Icons.search,
-                color: _isSearchOpen ? redColor : textColor,
+                color: _isSearchOpen
+                    ? redColor
+                    : notifier.searchQuery != null
+                    ? goldColor
+                    : textColor,
               ),
               tooltip: _isSearchOpen ? 'Закрыть поиск' : 'Поиск',
               onPressed: () {

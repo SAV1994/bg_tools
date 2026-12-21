@@ -53,6 +53,9 @@ class _GamersListScreenState extends ConsumerState<GamersListScreen> {
   Widget build(BuildContext context) {
     final gamersAsync = ref.watch(gamersPaginatedProvider);
     final notifier = ref.read(gamersPaginatedProvider.notifier);
+    if (notifier.searchQuery != null) {
+      _searchController.text = notifier.searchQuery!;
+    }
 
     return PopScope(
       canPop: true,
@@ -79,7 +82,11 @@ class _GamersListScreenState extends ConsumerState<GamersListScreen> {
             IconButton(
               icon: Icon(
                 _isSearchOpen ? Icons.close : Icons.search,
-                color: _isSearchOpen ? redColor : textColor,
+                color: _isSearchOpen
+                    ? redColor
+                    : notifier.searchQuery != null
+                    ? goldColor
+                    : textColor,
               ),
               tooltip: _isSearchOpen ? 'Закрыть поиск' : 'Поиск',
               onPressed: () {

@@ -404,6 +404,9 @@ class _CountingTemplateListScreenListScreenState
   Widget build(BuildContext context) {
     final templatesAsync = ref.watch(countingTemplatesPaginatedProvider);
     final notifier = ref.read(countingTemplatesPaginatedProvider.notifier);
+    if (notifier.searchQuery != null) {
+      _searchController.text = notifier.searchQuery!;
+    }
 
     return PopScope(
       canPop: true,
@@ -433,7 +436,11 @@ class _CountingTemplateListScreenListScreenState
             IconButton(
               icon: Icon(
                 _isSearchOpen ? Icons.close : Icons.search,
-                color: _isSearchOpen ? redColor : textColor,
+                color: _isSearchOpen
+                    ? redColor
+                    : notifier.searchQuery != null
+                    ? goldColor
+                    : textColor,
               ),
               tooltip: _isSearchOpen ? 'Закрыть поиск' : 'Поиск',
               onPressed: () {

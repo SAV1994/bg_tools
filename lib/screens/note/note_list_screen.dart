@@ -83,6 +83,9 @@ class _NotesListScreentate extends ConsumerState<NotesListScreen> {
   Widget build(BuildContext context) {
     final notesAsync = ref.watch(notesPaginatedProvider);
     final notifier = ref.read(notesPaginatedProvider.notifier);
+    if (notifier.searchQuery != null) {
+      _searchController.text = notifier.searchQuery!;
+    }
 
     return PopScope(
       canPop: true,
@@ -117,7 +120,11 @@ class _NotesListScreentate extends ConsumerState<NotesListScreen> {
             IconButton(
               icon: Icon(
                 _isSearchOpen ? Icons.close : Icons.search,
-                color: _isSearchOpen ? redColor : textColor,
+                color: _isSearchOpen
+                    ? redColor
+                    : notifier.searchQuery != null
+                    ? goldColor
+                    : textColor,
               ),
               onPressed: () {
                 setState(() {

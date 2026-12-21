@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:bg_tools/core/consts/export.dart';
+import 'package:bg_tools/core/utils/export.dart';
 import 'package:bg_tools/core/widgets/export.dart';
 import 'package:bg_tools/features/session_runner/utils/export.dart';
 
@@ -48,27 +48,38 @@ class _SessionStopScreenState extends ConsumerState<SessionStopScreen> {
             Expanded(
               flex: 1,
               child: Center(
-                child: widget.data['pausedAt'] == null
-                    ? PulsingButton(
-                        title: 'Закончить',
-                        icon: Icons.pan_tool,
-                        onPressed: () {
-                          widget.rootSetState(
-                            () => widget.data['finishedAt'] = DateTime.now()
-                                .toIso8601String(),
+                child: PulsingButton(
+                  title: widget.data['pausedAt'] == null
+                      ? 'Закончить'
+                      : 'Возобновить',
+                  icon: widget.data['pausedAt'] == null
+                      ? Icons.stop
+                      : Icons.play_arrow_outlined,
+                  onPressed: () {
+                    widget.rootSetState(() {
+                      if (widget.data['pausedAt'] == null) {
+                        widget.data['finishedAt'] = DateTime.now()
+                            .toIso8601String();
+                      } else {
+                        final Duration duration =
+                            getDuration(
+                                  DateTime.now(),
+                                  DateTime.parse(widget.data['pausedAt']),
+                                  convertToStr: false,
+                                )
+                                as Duration;
+                        setState(() {
+                          increaseEnsureCounter(
+                            widget.data,
+                            'pauseDuration',
+                            duration.inSeconds,
                           );
-                        },
-                      )
-                    : Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.pause, color: goldColor, size: 40),
-                          Text(
-                            'Приостановлено',
-                            style: TextStyle(fontSize: 25),
-                          ),
-                        ],
-                      ),
+                          widget.data['pausedAt'] = null;
+                        });
+                      }
+                    });
+                  },
+                ),
               ),
             ),
           ],

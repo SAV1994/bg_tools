@@ -60,6 +60,9 @@ class _RandomSetupConfigScreenState
 
     final randomSetupsAsync = ref.watch(randomSetupPaginatedProvider);
     final notifier = ref.read(randomSetupPaginatedProvider.notifier);
+    if (notifier.searchQuery != null) {
+      _searchController.text = notifier.searchQuery!;
+    }
 
     return PopScope(
       canPop: true,
@@ -96,7 +99,11 @@ class _RandomSetupConfigScreenState
             IconButton(
               icon: Icon(
                 _isSearchOpen ? Icons.close : Icons.search,
-                color: _isSearchOpen ? redColor : textColor,
+                color: _isSearchOpen
+                    ? redColor
+                    : notifier.searchQuery != null
+                    ? goldColor
+                    : textColor,
               ),
               tooltip: _isSearchOpen ? 'Закрыть поиск' : 'Поиск',
               onPressed: () {

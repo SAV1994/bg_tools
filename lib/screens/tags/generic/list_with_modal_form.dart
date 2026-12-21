@@ -89,6 +89,9 @@ class _ListWithModalFormScreenState
   Widget build(BuildContext context) {
     final dataAsync = ref.watch(widget.config.dataProvider);
     final notifier = ref.read(widget.config.dataProvider.notifier);
+    if (notifier.searchQuery != null) {
+      _searchController.text = notifier.searchQuery!;
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -121,7 +124,11 @@ class _ListWithModalFormScreenState
           IconButton(
             icon: Icon(
               _isSearchOpen ? Icons.close : Icons.search,
-              color: _isSearchOpen ? redColor : textColor,
+              color: _isSearchOpen
+                  ? redColor
+                  : notifier.searchQuery != null
+                  ? goldColor
+                  : textColor,
             ),
             tooltip: _isSearchOpen ? 'Закрыть поиск' : 'Поиск',
             onPressed: () {

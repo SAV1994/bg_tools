@@ -452,6 +452,9 @@ class _RatingGamesListScreenState extends ConsumerState<RatingGamesListScreen>
   Widget build(BuildContext context) {
     final ratingGamesAsync = ref.watch(ratingsGamesPaginatedProvider);
     final notifier = ref.read(ratingsGamesPaginatedProvider.notifier);
+    if (notifier.searchQuery != null) {
+      _searchController.text = notifier.searchQuery!;
+    }
 
     return PopScope(
       canPop: true,
@@ -486,7 +489,11 @@ class _RatingGamesListScreenState extends ConsumerState<RatingGamesListScreen>
             IconButton(
               icon: Icon(
                 _isSearchOpen ? Icons.close : Icons.search,
-                color: _isSearchOpen ? redColor : textColor,
+                color: _isSearchOpen
+                    ? redColor
+                    : notifier.searchQuery != null
+                    ? goldColor
+                    : textColor,
               ),
               tooltip: _isSearchOpen ? 'Закрыть поиск' : 'Поиск',
               onPressed: () {
