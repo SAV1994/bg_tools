@@ -171,10 +171,11 @@ class _GamingSessionDetailScreenState
                       value: formatSeconds(gamingSession.duration),
                     ),
 
-                    InfoRow(
-                      label: 'Общая продолжительность партии',
-                      value: formatSeconds(data.totalDuration),
-                    ),
+                    if (data.sessionParts.isNotEmpty)
+                      InfoRow(
+                        label: 'Общая продолжительность партии',
+                        value: formatSeconds(data.totalDuration),
+                      ),
 
                     if (totalDurationAll != null)
                       InfoRow(
@@ -385,9 +386,11 @@ class _GamingSessionDetailScreenState
       if (playerData!.gamer.id == sessionData['master']) {
         master = playerData;
       } else {
-        sessionData['teamsData'][playerData.team.toString()]['players'].add(
-          playerData,
-        );
+        if (playerData.team != null) {
+          sessionData['teamsData'][playerData.team.toString()]['players'].add(
+            playerData,
+          );
+        }
       }
     }
 

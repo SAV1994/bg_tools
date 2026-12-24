@@ -1,3 +1,3 @@
 Map<String, dynamic> getSessionInitialData() {
-  return {'teamsData': {}, 'pointType': 0, 'master': null};
+  return {'teamsData': {}, 'pointType': null, 'master': null};
 }

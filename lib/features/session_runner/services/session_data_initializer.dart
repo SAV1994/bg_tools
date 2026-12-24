@@ -27,7 +27,8 @@ Future<void> initSessionData(
   sessionData['generalDefeatType'] =
       countingTemplateData['generalDefeatType'] ?? 0;
   sessionData['teamPointType'] = countingTemplateData['teamPointType'] ?? 0;
-  sessionData['pointType'] = countingTemplateData['pointType'] ?? 0;
+  sessionData['pointType'] =
+      countingTemplateData['pointType']; // не 0, так как присутствует в форме редактирования сессии
   sessionData['roundsType'] = countingTemplateData['roundsType'] ?? 0;
   sessionData['altVictoryType'] = countingTemplateData['altVictoryType'] ?? 0;
   sessionData['firstPlayerRoundType'] =

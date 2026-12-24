@@ -1,59 +1,55 @@
+import 'package:bg_tools/core/widgets/dropdown_field.dart';
 import 'package:flutter/material.dart';
 
 import 'package:bg_tools/core/consts/export.dart';
 
 class TeamSelector extends StatelessWidget {
   final TeamsEnum? selectedTeam;
+  final List<int>? availableTeamIds;
+  final bool required;
   final ValueChanged<TeamsEnum?> onChanged;
 
   const TeamSelector({
     super.key,
     required this.selectedTeam,
+    this.availableTeamIds,
+    this.required = false,
     required this.onChanged,
   });
 
   @override
   Widget build(BuildContext context) {
-    return DropdownButtonFormField<TeamsEnum>(
-      decoration: const InputDecoration(
-        labelText: 'Команда',
-        border: OutlineInputBorder(),
-      ),
-      initialValue: selectedTeam,
-      hint: const Text('Выберите команду'),
-      items: [
-        // Пустое значение (null)
-        const DropdownMenuItem(
-          value: null,
+    final List<TeamsEnum> availableTeams = TeamsEnum.values
+        .where(
+          (team) =>
+              availableTeamIds == null || availableTeamIds!.contains(team.id),
+        )
+        .toList();
+
+    return DropdownField<TeamsEnum>(
+      selectedItem: selectedTeam,
+      label: 'Команда',
+      hint: 'Выберите команду',
+      items: availableTeams.map((team) {
+        return DropdownMenuItem(
+          value: team,
           child: Row(
             children: [
-              Icon(Icons.clear, size: 18, color: Colors.grey),
-              SizedBox(width: 8),
-              Text('Не выбрано'),
+              Container(
+                width: 20,
+                height: 20,
+                decoration: BoxDecoration(
+                  color: team.color,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(team.label),
             ],
           ),
-        ),
-        // Остальные значения
-        ...TeamsEnum.values.map((team) {
-          return DropdownMenuItem(
-            value: team,
-            child: Row(
-              children: [
-                Container(
-                  width: 20,
-                  height: 20,
-                  decoration: BoxDecoration(
-                    color: team.color,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(team.label),
-              ],
-            ),
-          );
-        }),
-      ],
+        );
+      }).toList(),
+      required: required,
       onChanged: onChanged,
     );
   }

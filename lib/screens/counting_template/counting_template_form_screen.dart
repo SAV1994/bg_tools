@@ -358,11 +358,25 @@ class _CountingTemplateFormFormState
       'uniquenessRolesType': _selectedUniquenessRolesType?.id,
       'score_calc': null,
     };
+    final String data = jsonEncode(templateData);
+
+    final List<CountingTemplate> existingTemplates = await templateDao
+        .getByData(data);
+    if (existingTemplates.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Такой шаблон уже существует'),
+          duration: Duration(seconds: 1),
+        ),
+      );
+      return;
+    }
+
     final CountingTemplatesCompanion templateCompanion =
         CountingTemplatesCompanion(
           name: Value(_nameController.text),
           description: Value(_descriptionController.text),
-          data: Value(jsonEncode(templateData)),
+          data: Value(data),
         );
 
     try {

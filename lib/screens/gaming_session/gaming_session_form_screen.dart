@@ -1,9 +1,12 @@
 import 'dart:convert';
 
+import 'package:bg_tools/screens/gaming_session/form_widgets/team_card_widget.dart';
+import 'package:bg_tools/screens/gaming_session/form_widgets/team_form_detail_widget.dart';
 import 'package:flutter/material.dart';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_duration_picker_plus/material_duration_picker_plus.dart';
 
 import 'package:bg_tools/core/consts/export.dart';
 import 'package:bg_tools/core/database/app_database.dart';
@@ -16,7 +19,7 @@ import 'package:bg_tools/core/widgets/export.dart';
 import 'package:bg_tools/features/session_runner/categories.dart';
 import 'package:bg_tools/screens/gaming_session/form_widgets/gamer_card_widget.dart';
 import 'package:bg_tools/screens/gaming_session/form_widgets/gamer_form_detail_widget.dart';
-import 'package:material_duration_picker_plus/material_duration_picker_plus.dart';
+import 'package:bg_tools/screens/gaming_session/utils/add_team_modal_form_builder.dart';
 
 class GamingSessionFormScreen extends ConsumerStatefulWidget {
   final int? gamingSessionId;
@@ -48,8 +51,12 @@ class _GamingSessionFormScreenState
   List<Gamer> _allGamers = [];
   GamingSession? _selectedGamingSession;
   GameTypeEnum? _selectedGameType;
+  PointTypeEnum? _selectedPointType;
+  // Выбранные команды
+  final Map<int, GamingSessionTeamData> _selectedTeams = {};
   // Выбранные игроки
   final Map<int, GamingSessionGamerData> _selectedGamers = {};
+  GamingSessionGamerData? _selectedMaster;
   // Контроллеры
   late final TextEditingController _commentController;
   // Загрузка
@@ -76,6 +83,7 @@ class _GamingSessionFormScreenState
       gamingSessionData = await gamingSessionDao.getFullInfo(
         widget.gamingSessionId!,
       );
+
       final List<GamingSessionGamerData?> gamersData =
           gamingSessionData!.gamers;
       final GamingSession gamingSession = gamingSessionData!.gamingSession;
@@ -100,6 +108,34 @@ class _GamingSessionFormScreenState
         for (final gamerData in gamingSessionData!.gamers) {
           _selectedGamers[gamerData.gamer.id] = gamerData;
         }
+      }
+
+      final Map<String, dynamic> sessionData = jsonDecode(
+        gamingSessionData!.gamingSession.data ?? '{}',
+      );
+
+      if (sessionData['master'] != null) {
+        _selectedMaster = _selectedGamers[sessionData['master']];
+      }
+
+      if (sessionData['pointType'] != null) {
+        _selectedPointType = PointTypeEnum.fromId(sessionData['pointType']);
+      }
+
+      final Map<String, dynamic> teamsData = sessionData['teamsData'] ?? {};
+      for (final item in teamsData.entries) {
+        final int teamId = int.parse(item.key);
+        _selectedTeams[teamId] = GamingSessionTeamData(
+          team: TeamsEnum.fromId(teamId),
+          name: item.value['name'],
+          score: item.value['score'],
+          scoreByrounds: List<int>.from(
+            item.value['scoreByrounds'] ?? const <int>[],
+          ),
+          numWinRounds: item.value['numWinRounds'] ?? 0,
+          numBestDrawRounds: item.value['numBestDrawRounds'] ?? 0,
+          place: item.value['place'],
+        );
       }
     }
 
@@ -160,6 +196,25 @@ class _GamingSessionFormScreenState
     _showExpansionSelect = false;
   }
 
+  void _showAddTeamDialog() {
+    final notSelectedTeams = TeamsEnum.values
+        .where((team) => !_selectedTeams.containsKey(team.id))
+        .toList();
+
+    if (notSelectedTeams.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Все команды уже добавлены')));
+      return;
+    }
+
+    buildAddTeamModal(
+      context,
+      notSelectedTeams,
+      (team) => _addTeamWithDetails(team),
+    );
+  }
+
   void _showAddGamerDialog() {
     final notSelectedGamers = _allGamers
         .where((g) => !_selectedGamers.containsKey(g.id))
@@ -180,18 +235,45 @@ class _GamingSessionFormScreenState
     );
   }
 
+  void _addTeamWithDetails(TeamsEnum team) {
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: 600,
+            maxHeight: MediaQuery.of(context).size.height * 0.9,
+          ),
+          child: AddTeamDetailsForm(
+            team: team,
+            onSave: (data) {
+              setState(() => _selectedTeams[team.id] = data);
+              Navigator.pop(context);
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
   void _addGamerWithDetails(Gamer gamer) {
     // Показываем форму для заполнения деталей
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Детали для ${gamer.username}'),
-        content: AddGamerDetailsForm(
-          gamer: gamer,
-          onSave: (data) {
-            setState(() => _selectedGamers[gamer.id] = data);
-            Navigator.pop(context);
-          },
+      builder: (context) => Dialog(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: 600,
+            maxHeight: MediaQuery.of(context).size.height * 0.9,
+          ),
+          child: AddGamerDetailsForm(
+            gamer: gamer,
+            selectedTeams: _selectedTeams,
+            onSave: (data) {
+              setState(() => _selectedGamers[gamer.id] = data);
+              Navigator.pop(context);
+            },
+          ),
         ),
       ),
     );
@@ -240,7 +322,23 @@ class _GamingSessionFormScreenState
       final gamingSessionDao = ref.read(gamingSessionDaoProvider);
       final List<GamingSessionGamerData> gamersData = _selectedGamers.values
           .toList();
-      final Map<String, dynamic> sessionData = _getSessionData(gamersData);
+
+      final Map<String, dynamic> teamsData = {};
+      for (final GamingSessionTeamData teamData in _selectedTeams.values) {
+        teamsData[teamData.team.id.toString()] = {
+          'name': teamData.name,
+          'score': teamData.score,
+          'scoreByrounds': teamData.scoreByrounds,
+          'numWinRounds': teamData.numWinRounds,
+          'numBestDrawRounds': teamData.numBestDrawRounds,
+          'place': teamData.place,
+        };
+      }
+      final Map<String, dynamic> sessionData = {
+        'teamsData': teamsData,
+        'pointType': _selectedPointType?.id,
+        'master': _selectedMaster?.gamer.id,
+      };
 
       final gamingSessionComp = GamingSessionsCompanion(
         gameId: Value(_selectedGame!.id),
@@ -295,35 +393,6 @@ class _GamingSessionFormScreenState
     }
   }
 
-  Map<String, dynamic> _getSessionData(
-    List<GamingSessionGamerData> playersData,
-  ) {
-    Map<String, dynamic> sessionData = getSessionInitialData();
-
-    for (var playerData in playersData) {
-      if (playerData.team != null) {
-        if (sessionData['teamsData'][playerData.team.toString()] == null) {
-          sessionData['teamsData'][playerData.team.toString()] = {
-            'score': playerData.score,
-            'scoreByrounds': [],
-            'numWinRounds': null,
-            'numBestDrawRounds': null,
-            'place': playerData.place,
-            'name': null,
-          };
-        } else if (playerData.score != null) {
-          increaseEnsureCounter(
-            sessionData['teamsData'][playerData.team.toString()],
-            'score',
-            playerData.score ?? 0,
-          );
-        }
-      }
-    }
-
-    return sessionData;
-  }
-
   @override
   void dispose() {
     _commentController.dispose();
@@ -350,6 +419,12 @@ class _GamingSessionFormScreenState
         ),
         actions: [
           IconButton(
+            icon: Icon(Icons.add_circle),
+            tooltip: 'Добавить команду',
+            onPressed: _showAddTeamDialog,
+          ),
+
+          IconButton(
             icon: Icon(Icons.add),
             tooltip: 'Добавить игрока',
             onPressed: _showAddGamerDialog,
@@ -367,6 +442,39 @@ class _GamingSessionFormScreenState
                   child: Column(
                     spacing: 16,
                     children: [
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.orange.shade50,
+                          border: Border(
+                            left: BorderSide(color: Colors.orange, width: 4),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.warning_amber,
+                              color: Colors.orange.shade700,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                'Будьте осторожны при внесении изменений вручную. Это может нарушить структуру данных и некорректно отображатся впоследствии.',
+                                style: TextStyle(
+                                  color: Colors.orange.shade900,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
                       if (_generalError != null)
                         Container(
                           width: double.infinity,
@@ -459,6 +567,19 @@ class _GamingSessionFormScreenState
                           setState(
                             () => _selectedGameType = (value != null)
                                 ? value as GameTypeEnum
+                                : null,
+                          );
+                          _rootSessionsSelectKey.currentState?.loadData();
+                        },
+                      ),
+                      EnumSelector(
+                        label: PointTypeEnum.title,
+                        choices: PointTypeEnum.getDropdownMenuItems(),
+                        selected: _selectedPointType,
+                        onChanged: (value) {
+                          setState(
+                            () => _selectedPointType = (value != null)
+                                ? value as PointTypeEnum
                                 : null,
                           );
                           _rootSessionsSelectKey.currentState?.loadData();
@@ -601,7 +722,60 @@ class _GamingSessionFormScreenState
                           border: OutlineInputBorder(),
                         ),
                       ),
-                      // Список выбранных дизайнеров
+
+                      DropdownField<GamingSessionGamerData>(
+                        selectedItem: _selectedMaster,
+                        label: 'Ведущий',
+                        hint: 'Выберите ведущего',
+                        items: _selectedGamers.values.map((playerData) {
+                          return DropdownMenuItem(
+                            value: playerData,
+                            child: Text(playerData.gamer.username),
+                          );
+                        }).toList(),
+                        onChanged: (value) => setState(() {
+                          _selectedMaster = value;
+                        }),
+                      ),
+
+                      const Text(
+                        'Команды',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+
+                      if (_selectedTeams.isEmpty)
+                        const Card(
+                          child: Padding(
+                            padding: EdgeInsets.all(32),
+                            child: Center(
+                              child: Text('Нет добавленных команд'),
+                            ),
+                          ),
+                        )
+                      else
+                        ...(_selectedTeams.values.toList()
+                              ..sort((a, b) => a.team.id.compareTo(b.team.id)))
+                            .map<Widget>((teamData) {
+                              return GamingSessionTeamCard(
+                                teamData: teamData,
+                                onChanged: (data) {
+                                  setState(
+                                    () => _selectedTeams[data.team.id] = data,
+                                  );
+                                },
+                                onRemove: () {
+                                  setState(
+                                    () =>
+                                        _selectedTeams.remove(teamData.team.id),
+                                  );
+                                },
+                              );
+                            }),
+
                       const Text(
                         'Игроки',
                         style: TextStyle(
@@ -621,22 +795,33 @@ class _GamingSessionFormScreenState
                           ),
                         )
                       else
-                        ..._selectedGamers.values.map((gamerData) {
-                          return GamingSessionGamerCard(
-                            gamerData: gamerData,
-                            onChanged: (data) {
-                              setState(
-                                () => _selectedGamers[data.gamer.id] = data,
+                        ...(_selectedGamers.values.toList()..sort((a, b) {
+                              final int teamA = a.team ?? 0;
+                              final int teamB = b.team ?? 0;
+                              final byId = teamA.compareTo(teamB);
+                              if (byId != 0) return byId;
+                              return a.gamer.username.compareTo(
+                                b.gamer.username,
                               );
-                            },
-                            onRemove: () {
-                              setState(
-                                () =>
-                                    _selectedGamers.remove(gamerData.gamer.id),
+                            }))
+                            .map((gamerData) {
+                              return GamingSessionGamerCard(
+                                gamerData: gamerData,
+                                selectedTeams: _selectedTeams,
+                                onChanged: (data) {
+                                  setState(
+                                    () => _selectedGamers[data.gamer.id] = data,
+                                  );
+                                },
+                                onRemove: () {
+                                  setState(
+                                    () => _selectedGamers.remove(
+                                      gamerData.gamer.id,
+                                    ),
+                                  );
+                                },
                               );
-                            },
-                          );
-                        }),
+                            }),
 
                       Row(
                         children: [

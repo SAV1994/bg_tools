@@ -129,6 +129,9 @@ class GamingSessionDao extends DatabaseAccessor<AppDatabase>
           place: Value(gamerData.place),
           turnOrder: Value(gamerData.turnOrder),
           team: Value(gamerData.team),
+          data: Value(
+            (gamerData.data != null) ? jsonEncode(gamerData.data) : null,
+          ),
         ),
       );
     }

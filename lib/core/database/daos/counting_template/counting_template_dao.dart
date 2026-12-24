@@ -133,6 +133,13 @@ class CountingTemplateDao extends DatabaseAccessor<AppDatabase>
     )..where((c) => c.id.equals(countingTemplateId))).getSingleOrNull();
   }
 
+  // Шаблоны по data
+  Future<List<CountingTemplate>> getByData(String data) async {
+    return await (select(
+      countingTemplates,
+    )..where((c) => c.data.equals(data))).get();
+  }
+
   SimpleSelectStatement<$CountingTemplatesTable, CountingTemplate>
   _getBaseQuery({bool reverse = false}) {
     return select(countingTemplates)..orderBy([
