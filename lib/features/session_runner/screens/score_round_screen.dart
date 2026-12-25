@@ -28,6 +28,7 @@ class _ScoreRoundScreenState extends ConsumerState<ScoreRoundScreen> {
   String? _lastRoundFirstPlayer;
   int? _lastRoundGeneralScore;
   bool _isFinished = false;
+  bool _isEditMode = false;
   late final int? _roundsScoreLimit;
   // Контроллеры
   final Map<int, dynamic> _scoreControllers = {};
@@ -82,7 +83,10 @@ class _ScoreRoundScreenState extends ConsumerState<ScoreRoundScreen> {
   }
 
   Future<void> _nextRound() async {
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _isEditMode = false;
+    });
 
     _lastRoundFirstPlayer = widget.data['gamers'][0]['username'];
     List<(int, int)> roundResults = [];
@@ -135,6 +139,59 @@ class _ScoreRoundScreenState extends ConsumerState<ScoreRoundScreen> {
 
       _sortByCondition();
     }
+
+    await AppDataManager.saveActiveSession(widget.data);
+
+    setState(() => _isLoading = false);
+  }
+
+  Future<void> _editPrevioursRound() async {
+    setState(() {
+      _isLoading = true;
+      _isEditMode = true;
+      _isFinished == false;
+    });
+
+    List<(int, int)> roundResults = [];
+    for (final gamerDataEntry in widget.data['gamers'].asMap().entries) {
+      final Map<String, dynamic> gamerData = gamerDataEntry.value;
+      final Map<String, dynamic> controllerData =
+          _scoreControllers[gamerData['id']];
+
+      final oldScore = gamerData['scoreByrounds'].removeLast();
+
+      controllerData['controller'].text = oldScore.toString();
+
+      roundResults.add((gamerDataEntry.key, oldScore));
+
+      decreaseEnsureCounter(gamerData, 'score', oldScore);
+
+      controllerData['score'] = gamerData['score'];
+    }
+
+    if (widget.data['pointType'] == PointTypeEnum.max.id) {
+      roundResults.sort((a, b) => b.$2.compareTo(a.$2));
+    } else {
+      roundResults.sort((a, b) => a.$2.compareTo(b.$2));
+    }
+
+    if (roundResults.length > 1) {
+      if (roundResults[0].$2 != roundResults[1].$2) {
+        widget.data['gamers'][roundResults[0].$1]['numWinRounds'] -= 1;
+      } else {
+        for ((int, int) roundResult in roundResults) {
+          if (roundResults[0].$2 == roundResult.$2) {
+            widget.data['gamers'][roundResult.$1]['numBestDrawRounds'] -= 1;
+          }
+        }
+      }
+    }
+
+    widget.data['round']--;
+
+    _sortByCondition();
+
+    _lastRoundFirstPlayer = widget.data['gamers'][0]['username'];
 
     await AppDataManager.saveActiveSession(widget.data);
 
@@ -443,6 +500,18 @@ class _ScoreRoundScreenState extends ConsumerState<ScoreRoundScreen> {
                     child: ElevatedButton(
                       onPressed: _nextRound,
                       child: Text('Следующий раунд'),
+                    ),
+                  ),
+                ],
+              ),
+
+            if (widget.data['round'] > 0 && _isEditMode == false)
+              Row(
+                children: [
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: _editPrevioursRound,
+                      child: Text('Редактировать предыдущий'),
                     ),
                   ),
                 ],

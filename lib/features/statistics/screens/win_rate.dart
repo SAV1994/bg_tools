@@ -43,7 +43,7 @@ class WinRateScreen extends ConsumerStatefulWidget {
 class _WinRateScreenState extends ConsumerState<WinRateScreen>
     with StatisticsMixin {
   late List<Color> _colors;
-  Set<int> gamesIds = {};
+  final Set<int> _gamesIds = {};
   Game? _selectedGame;
   List<dynamic> _playersStat = [];
   List<dynamic> _selectedPlayers = [];
@@ -55,10 +55,21 @@ class _WinRateScreenState extends ConsumerState<WinRateScreen>
   Future<void> loadData() async {
     setState(() => isLoading = true);
 
-    gamesIds.clear();
+    _gamesIds.clear();
 
     final gamingSessionDao = ref.read(gamingSessionDaoProvider);
     _selectedIndex = null;
+
+    final List<GamingSessionFullData> gamingSessionsForGameFilter =
+        await gamingSessionDao.getFinishedFullData(
+          periodStart: periodStart,
+          periodEnd: periodEnd,
+        );
+
+    for (final GamingSessionFullData sessionData
+        in gamingSessionsForGameFilter) {
+      _gamesIds.add(sessionData.game.id);
+    }
 
     final List<GamingSessionFullData> gamingSessions = await gamingSessionDao
         .getFinishedFullData(
@@ -69,8 +80,6 @@ class _WinRateScreenState extends ConsumerState<WinRateScreen>
 
     Map<int, dynamic> playersStat = {};
     for (final GamingSessionFullData sessionData in gamingSessions) {
-      gamesIds.add(sessionData.game.id);
-
       final int playersCount = sessionData.gamers.length;
       for (final GamingSessionGamerData playerData in sessionData.gamers) {
         if (playersStat[playerData.gamer.id] == null) {
@@ -123,7 +132,7 @@ class _WinRateScreenState extends ConsumerState<WinRateScreen>
 
   Future<List<Game>> getItemsForGameSelect() async {
     final gameDao = ref.read(gameDaoProvider);
-    return await gameDao.getAll(isStandalone: true, ids: gamesIds);
+    return await gameDao.getAll(isStandalone: true, ids: _gamesIds);
   }
 
   Future<void> _onGameSelected(Game? game) async {

@@ -131,7 +131,7 @@ class _PlayerRoundInputCardState extends State<PlayerRoundInputCard> {
             ),
 
           // Общее количество очков
-          if (gamerData['score'] != null)
+          if (gamerData['scoreByrounds'].isNotEmpty)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
